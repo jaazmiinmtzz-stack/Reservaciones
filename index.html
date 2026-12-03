@@ -3,25 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PrestaControl Pro | Admin</title>
+    <title>PrestaControl Pro ELITE | Verde & Champagne</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: #cbd5e1; }
-        .panel-cobalto { background-color: #1e293b; border: 1px solid #334155; border-radius: 1rem; }
-        input, select { transition: all 0.2s ease; background-color: #111827 !important; border: 1px solid #334155 !important; color: #f1f5f9 !important; }
-        .modal { display: none !important; position: fixed; z-index: 100; inset: 0; background: rgba(2, 6, 17, 0.8); backdrop-filter: blur(4px); }
-        .modal.flex { display: flex !important; }
-        table tbody tr:hover { background-color: #1e293b; }
-        .status-finalizado { opacity: 0.4; background-color: #0f172a / 50; }
-    </style>
+      :root{color-scheme:dark;--bg:#080d18;--panel:#111b2d;--line:#26364e;--muted:#8ea1bb;--mint:#55e0c0;--blue:#79aaff}
+      *{box-sizing:border-box} body{font-family:'Plus Jakarta Sans',sans-serif;background:radial-gradient(ellipse at 12% -10%,#153b4b 0,transparent 38%),radial-gradient(ellipse at 100% 0%,#1c2850 0,transparent 34%),var(--bg);color:#e6edf7;min-height:100vh}
+      .panel-cobalto{background:linear-gradient(145deg,rgba(20,32,52,.96),rgba(12,21,37,.96));border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 55px rgba(0,0,0,.22)}
+      input,select,textarea{transition:all .2s ease;background:#0b1424!important;border:1px solid #31435e!important;color:#f1f5f9!important;border-radius:12px!important}input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--mint)!important;box-shadow:0 0 0 3px rgba(85,224,192,.12)!important}
+      button{transition:transform .18s ease,filter .18s ease}button:hover{filter:brightness(1.12)}button:active{transform:scale(.98)}
+      nav{background:rgba(7,13,24,.86)!important;backdrop-filter:blur(18px);border-color:#26364e!important}
+      main{max-width:1440px!important} table{border-collapse:separate;border-spacing:0}thead{background:#0a1424!important}thead th{letter-spacing:.13em}tbody tr{background:rgba(13,23,40,.56);transition:background .2s}tbody tr:hover{background:rgba(40,68,91,.38)!important}tbody td{border-color:#24334a!important}
+      .modal{display:none!important;position:fixed;z-index:100;inset:0;background:rgba(2,6,17,.82);backdrop-filter:blur(8px)}.modal.flex{display:flex!important}
+      .status-finalizado{opacity:.55;background:#0b1424}
+      .eyebrow{font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#91a5bf}
+      .metric{background:linear-gradient(145deg,rgba(20,35,56,.95),rgba(12,21,36,.9));border:1px solid #2b3c55;border-radius:19px;padding:19px;position:relative;overflow:hidden}
+      .metric:after{content:'';position:absolute;width:90px;height:90px;border-radius:50%;right:-28px;top:-34px;background:rgba(85,224,192,.07)}
+      .metric-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#91a5bf}.metric-value{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.04em;color:#f3f7fc;margin-top:8px}
+      .section-title{font-size:15px;font-weight:800;color:#f4f7fb;letter-spacing:-.02em}
+      .action-primary{background:linear-gradient(110deg,#52dfbd,#8ce9d5);color:#06201e;box-shadow:0 8px 24px rgba(63,213,180,.16)}
+      @media(max-width:720px){nav .max-w-7xl{align-items:flex-start;gap:12px;flex-direction:column}nav .max-w-7xl>div:last-child{width:100%;flex-wrap:wrap;gap:7px}main{padding-top:22px!important}.panel-cobalto form{padding:18px!important}}
+      /* Tema oscuro sobrio: contraste cómodo, sin fondos blancos brillantes */
+      :root{color-scheme:dark;--bg:#101722;--panel:#1b2635;--line:#344458;--muted:#aab6c5;--mint:#56b89a;--blue:#8da9d2}
+      body{background:radial-gradient(ellipse at 8% 0%,#203b42 0,transparent 38%),radial-gradient(ellipse at 100% 0%,#27334a 0,transparent 34%),#101722!important;color:#e3e9f0!important}
+      nav{background:rgba(16,23,34,.96)!important;border-color:#344458!important;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+      .panel-cobalto,.metric{background:linear-gradient(145deg,#202d3e,#192433)!important;border:1px solid #3a4a60!important;box-shadow:0 12px 34px rgba(0,0,0,.20)!important}
+      .metric:after{background:rgba(86,184,154,.10)!important}
+      .metric-label,.eyebrow{color:#aab6c5!important}.metric-value{color:#f0f4f8!important}
+      .section-title{color:#edf2f7!important}
+      input,select,textarea{background:#131e2c!important;border:1px solid #46566b!important;color:#f1f5f9!important}
+      input::placeholder,textarea::placeholder{color:#8493a6!important}
+      input:focus,select:focus,textarea:focus{border-color:#56b89a!important;box-shadow:0 0 0 3px rgba(86,184,154,.16)!important}
+      thead{background:#172333!important}thead th{color:#b5c2d1!important}
+      tbody tr{background:rgba(27,39,55,.92)!important}tbody tr:hover{background:#2a3a4e!important}tbody td{border-color:#35465b!important}
+      .modal{background:rgba(3,8,15,.82)!important}.modal-content{background:#1b2635!important;border-color:#3a4a60!important}
+      .text-white{color:#edf2f7!important}.text-slate-300{color:#c2ccd8!important}.text-slate-400{color:#aab6c5!important}.text-slate-500{color:#8d9bad!important}
+      .bg-slate-950,.bg-gray-950{background:#131e2c!important}.bg-slate-900{background:#1b293a!important}.bg-slate-800{background:#29394d!important}
+      .border-slate-700,.border-slate-800,.border-slate-600{border-color:#3a4a60!important}
+      .text-teal-300,.text-teal-400,.text-teal-200{color:#70d0b1!important}
+      .bg-teal-600{background:#287f68!important}.hover\\:bg-teal-500:hover{background:#329477!important}
+      .action-primary{background:linear-gradient(110deg,#287f68,#39977c)!important;color:#fff!important;box-shadow:0 8px 22px rgba(40,127,104,.22)!important}
+      .metric-value.text-teal-300{color:#70d0b1!important}
+      @media(max-width:720px){nav .max-w-7xl{align-items:flex-start;gap:12px;flex-direction:column}}
+</style>
 </head>
 <body class="text-slate-300">
 
     <!-- MODAL PRINCIPAL -->
     <div id="mainModal" class="modal items-center justify-center p-4">
         <div class="modal-content bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-700">
-            <div class="bg-gray-950 p-6 flex justify-between items-center border-b border-slate-700">
+            <div class="bg-slate-950/90 p-6 flex justify-between items-center border-b border-slate-700">
                 <div>
                     <p class="text-[10px] text-teal-400 font-bold uppercase tracking-widest mb-1" id="modalUser">Usuario</p>
                     <h3 class="text-lg font-extrabold text-white" id="modalTitle">TÍTULO</h3>
@@ -40,13 +71,16 @@
     <nav class="bg-gray-950 px-6 py-4 sticky top-0 z-40 border-b border-slate-700">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
             <div class="flex items-center gap-2">
-                <span class="text-2xl">🏦</span>
-                <h1 class="text-lg font-black text-white uppercase tracking-tighter">Presta<span class="text-teal-400">Control</span></h1>
+                <span class="flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-300/20 to-blue-400/10 border border-teal-300/30 text-2xl">✦</span>
+                <div><h1 class="text-lg font-extrabold text-white uppercase tracking-tight">Presta<span class="text-teal-300">Control</span> <span class="text-[10px] align-top text-teal-200 border border-teal-300/30 rounded-md px-1.5 py-0.5 ml-1">ELITE</span></h1><p class="text-[9px] text-slate-500 font-bold tracking-[.2em] uppercase">Financial workspace</p></div>
             </div>
             <div class="flex items-center gap-4">
                 <!-- NUEVO BOTÓN INTERRUPTOR PARA VER PAGADOS -->
                 <button id="togglePagadosBtn" onclick="toggleMostrarPagados()" class="text-[10px] bg-slate-900 hover:bg-slate-800 text-slate-400 px-4 py-2.5 rounded-xl border border-slate-700 font-bold uppercase tracking-wider">
                     👁️ Ver Liquidados
+                </button>
+                <button id="auditoriaBtn" onclick="abrirAuditoria()" class="hidden text-[10px] bg-indigo-900/40 hover:bg-indigo-800 text-indigo-300 px-4 py-2.5 rounded-xl border border-indigo-700 font-bold uppercase tracking-wider">
+                    📚 Auditoría
                 </button>
                 <div id="totalGlobalBox" class="hidden text-right">
                     <p class="text-[9px] text-slate-500 font-black uppercase">Cartera Activa</p>
@@ -58,8 +92,37 @@
     </nav>
 
     <main class="max-w-7xl mx-auto px-4 py-8">
+        <section class="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div><p class="eyebrow mb-2">Centro de operaciones · cartera de crédito</p><h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white">Panel de <span class="text-teal-300">control</span></h2><p class="text-sm text-slate-400 mt-2">Administra capital, réditos, pagos y movimientos desde un solo lugar.</p></div>
+          <div class="flex items-center gap-2 text-xs text-slate-400 bg-slate-900/70 border border-slate-700 rounded-full px-4 py-2"><span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]"></span> Conexión de datos en tiempo real</div>
+        </section>
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-7">
+          <div class="metric"><p class="metric-label">Capital activo</p><p class="metric-value" id="metricCapital">$0</p><p class="text-[11px] text-slate-500 mt-2">Saldo de capital registrado</p></div>
+          <div class="metric"><p class="metric-label">Clientes en cartera</p><p class="metric-value" id="metricClientes">0</p><p class="text-[11px] text-slate-500 mt-2">Préstamos activos visibles</p></div>
+          <div class="metric"><p class="metric-label">Rédito mensual</p><p class="metric-value text-teal-300" id="metricRedito">$0</p><p class="text-[11px] text-slate-500 mt-2">Estimado sobre capital activo</p></div>
+          <div class="metric"><p class="metric-label">Registros liquidados</p><p class="metric-value" id="metricLiquidados">0</p><p class="text-[11px] text-slate-500 mt-2">Préstamos finalizados</p></div>
+        </section>
+        <!-- CONFIGURACIÓN DE REPORTE MENSUAL -->
+        <section id="reporteMensualPanel" class="hidden panel-cobalto mb-7 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div><p class="eyebrow mb-1">Notificaciones automáticas</p><h3 class="section-title">Lista mensual de pagos por vencer</h3></div>
+                <span class="text-[10px] font-bold uppercase text-teal-200 bg-teal-300/10 border border-teal-300/20 rounded-full px-3 py-1.5">Día 1 de cada mes · 8:00 a. m.</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Configura los dos destinatarios. El reporte ordena primero a quien tenga vencimiento el día 2, después día 3 y así sucesivamente. Solo incluye préstamos activos.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div><label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Correo destinatario 1</label><input type="email" id="correoDestino1" class="w-full p-3 text-sm" placeholder="persona1@correo.com"></div>
+                <div><label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Correo destinatario 2</label><input type="email" id="correoDestino2" class="w-full p-3 text-sm" placeholder="persona2@correo.com"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 mt-4">
+                <button type="button" onclick="guardarDestinatarios()" class="action-primary px-5 py-2.5 rounded-xl text-xs font-extrabold">Guardar destinatarios</button>
+                <span id="estadoCorreos" class="text-xs text-slate-400">Entra como administrador para configurar los correos.</span>
+            </div>
+            <p class="text-[10px] text-amber-200/80 mt-3">El envío automático requiere configurar y autorizar el proyecto de Google Apps Script. Guardar los correos aquí no activa por sí solo el envío; instala el envío mensual desde Apps Script.</p>
+        </section>
+
         <!-- FORMULARIO -->
-        <div class="panel-cobalto mb-8 overflow-hidden">
+        <div class="panel-cobalto mb-7 overflow-hidden">
+            <div class="px-6 md:px-8 pt-6 flex flex-wrap items-center justify-between gap-3"><div><p class="eyebrow mb-1">Alta de operación</p><h3 class="section-title text-lg">Registrar nuevo préstamo</h3></div><span class="text-[10px] font-extrabold tracking-widest uppercase text-teal-200 bg-teal-300/10 border border-teal-300/20 rounded-full px-3 py-1.5">Nuevo registro</span></div>
             <form id="loanForm" class="p-8 grid grid-cols-1 md:grid-cols-12 gap-6">
                 <div class="md:col-span-4">
                     <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Deudor</label>
@@ -70,9 +133,10 @@
                     <div class="flex gap-2">
                         <input type="number" id="amount" class="w-full p-3.5 rounded-xl text-sm font-bold" required>
                         <select id="interest" class="p-3.5 rounded-xl text-sm font-black">
+                            <option value="0">0%</option>
                             <option value="5">5%</option>
                             <option value="10" selected>10%</option>
-                            <option value="15">15%</option>
+                            
                             <option value="20">20%</option>
                         </select>
                     </div>
@@ -85,11 +149,12 @@
                     <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Vencimiento</label>
                     <input type="date" id="dueDate" class="w-full p-3.5 rounded-xl text-sm" required>
                 </div>
-                <button type="submit" class="md:col-span-12 bg-gray-950 border border-teal-800 hover:bg-teal-900 text-teal-400 font-black py-4 rounded-2xl transition-all uppercase text-[11px] tracking-widest">Registrar Préstamo</button>
+                <button type="submit" class="md:col-span-12 action-primary font-extrabold py-4 rounded-2xl transition-all uppercase text-[11px] tracking-widest">Registrar Préstamo</button>
             </form>
         </div>
 
         <!-- FILTRO Y SUMA DE IMPORTES SELECCIONADOS -->
+        <div class="mb-3 flex items-center justify-between gap-3"><div><p class="eyebrow mb-1">Seguimiento de cartera</p><h3 class="section-title text-lg">Préstamos y movimientos</h3></div><span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Vista general</span></div>
         <div class="panel-cobalto mb-4 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <label for="filtroNombre" class="block text-[10px] font-black text-slate-400 uppercase mb-2">Buscar por nombre</label>
@@ -108,6 +173,7 @@
 
         <!-- TABLA -->
         <div class="panel-cobalto overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-700/70 flex flex-wrap justify-between items-center gap-2"><div><p class="text-sm font-extrabold text-white">Cartera de clientes</p><p class="text-[11px] text-slate-500 mt-1">Consulta saldos y ejecuta acciones por cliente</p></div><span class="text-[10px] text-teal-200 bg-teal-300/10 border border-teal-300/20 rounded-lg px-3 py-2 font-bold">ACTUALIZACIÓN EN VIVO</span></div>
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-800">
                     <thead class="bg-gray-950">
@@ -154,11 +220,124 @@
         const historialCache = new Map();
         const formatoDinero = (n) => "$" + Number(n || 0).toLocaleString("es-MX");
 
+        // Auditoría independiente: los eventos nuevos se guardan en una colección raíz.
+        // Los registros anteriores no se inventan; al activar auditoría se crea un punto de partida.
+        async function guardarAuditoria(id, nombre, tipo, antes = {}, despues = {}, nota = '') {
+            await addDoc(collection(db, "auditoria_prestamos"), {
+                prestamoId: id,
+                nombre: String(nombre || 'Sin nombre'),
+                tipo,
+                antes,
+                despues,
+                nota,
+                fecha: new Date().toISOString().slice(0, 10),
+                timestamp: new Date(),
+                origen: 'PrestaControl Pro'
+            });
+        }
+
+        function estadoPrestamo(d) {
+            return {
+                capital: Number(d.capital || 0),
+                tasa: Number(d.tasa || 0),
+                redito: Number(d.redito || 0),
+                fechaInicio: d.fechaInicio || '',
+                vencimiento: d.vencimiento || '',
+                ajusteAtraso: Number(d.ajusteAtraso || 0),
+                finalizado: d.finalizado === true
+            };
+        }
+
+        window.abrirAuditoria = async () => {
+            if (!esAdmin) return alert('Necesitas entrar como administrador.');
+            const btn = document.getElementById('auditoriaBtn');
+            btn.disabled = true;
+            try {
+                // Para cada préstamo antiguo sin auditoría, crea una foto del estado actual.
+                // Es un punto de partida desde hoy, NO una reconstrucción de cambios pasados.
+                const prestamosSnap = await getDocs(collection(db, 'prestamos'));
+                const auditoriaSnap = await getDocs(collection(db, 'auditoria_prestamos'));
+                const idsConRegistro = new Set();
+                auditoriaSnap.forEach(x => { if (x.data().prestamoId) idsConRegistro.add(x.data().prestamoId); });
+                for (const d of prestamosSnap.docs) {
+                    if (!idsConRegistro.has(d.id)) {
+                        const dato = d.data();
+                        await guardarAuditoria(d.id, dato.nombre, 'Punto de partida', {}, estadoPrestamo(d),
+                            'Estado actual al activar la auditoría. No representa ni confirma modificaciones anteriores.');
+                    }
+                }
+                const eventos = await getDocs(query(collection(db, 'auditoria_prestamos'), orderBy('timestamp', 'desc')));
+                let html = `<div class="mb-4 p-3 rounded-xl bg-amber-950/40 border border-amber-800 text-amber-200 text-xs">Los puntos de partida muestran el estado guardado al activar esta función. Los cambios anteriores que nunca se registraron no pueden recuperarse automáticamente.</div>`;
+                if (eventos.empty) html += '<p class="text-center text-slate-400">Todavía no hay movimientos de auditoría.</p>';
+                eventos.forEach(ev => {
+                    const a = ev.data();
+                    const antes = a.antes || {}, despues = a.despues || {};
+                    const campos = ['capital','tasa','redito','ajusteAtraso','fechaInicio','vencimiento','finalizado'];
+                    let detalle = '';
+                    campos.forEach(k => {
+                        if (antes[k] !== undefined || despues[k] !== undefined) {
+                            const v1 = antes[k] === undefined ? '—' : (typeof antes[k] === 'number' ? formatoDinero(antes[k]) : String(antes[k]));
+                            const v2 = despues[k] === undefined ? '—' : (typeof despues[k] === 'number' ? formatoDinero(despues[k]) : String(despues[k]));
+                            if (v1 !== v2) detalle += `<div class="flex justify-between gap-3 text-xs"><span class="text-slate-400">${k}</span><span class="text-right"><span class="text-red-300">${v1}</span> → <span class="text-teal-300">${v2}</span></span></div>`;
+                        }
+                    });
+                    if (a.tipo === 'Pago' || a.tipo === 'Abono a capital' || a.tipo === 'Condonación' || a.tipo === 'Aumento de capital') {
+                        detalle += `<div class="text-xs text-teal-300">Importe: ${formatoDinero(despues.importe || 0)}${despues.fecha ? ' · '+despues.fecha : ''}</div>`;
+                    }
+                    const fechaTxt = a.timestamp?.toDate ? a.timestamp.toDate().toLocaleString('es-MX') : (a.fecha || 'Fecha no disponible');
+                    html += `<div class="p-3 mb-2 rounded-xl bg-gray-950 border border-slate-800"><div class="flex flex-wrap justify-between gap-2 mb-2"><strong class="text-white text-sm">${String(a.nombre || 'Sin nombre').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong><span class="text-[10px] text-slate-500">${fechaTxt}</span></div><p class="text-xs font-bold text-indigo-300 mb-2">${String(a.tipo || 'Movimiento')}</p>${detalle || '<p class="text-xs text-slate-400">Registro de actividad.</p>'}${a.nota ? `<p class="text-[11px] text-slate-500 mt-2">${String(a.nota).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</p>` : ''}</div>`;
+                });
+                document.getElementById('modalTitle').innerText = 'Auditoría de préstamos';
+                document.getElementById('modalUser').innerText = 'Cambios registrados';
+                document.getElementById('modalBody').innerHTML = html;
+                document.getElementById('btnGuardar').style.display = 'none';
+                document.getElementById('mainModal').classList.add('flex');
+            } catch (error) {
+                console.error('Error al cargar auditoría:', error);
+                alert('No se pudo cargar la auditoría. Revisa la conexión y las reglas de Firebase.');
+            } finally { btn.disabled = false; }
+        };
+
         function actualizarEstadoAdmin() {
             document.getElementById('adminBtn').innerHTML = esAdmin
                 ? '<span class="text-teal-400">●</span> SALIR ADMIN'
                 : '🔒 Acceso Admin';
             document.getElementById('totalGlobalBox').classList.toggle('hidden', !esAdmin);
+            document.getElementById('auditoriaBtn').classList.toggle('hidden', !esAdmin);
+            const panelCorreos = document.getElementById('reporteMensualPanel');
+            if (panelCorreos) panelCorreos.classList.toggle('hidden', !esAdmin);
+            if (esAdmin) cargarDestinatarios();
+        }
+
+        // Destinatarios del reporte mensual (solo administrador).
+        window.guardarDestinatarios = async () => {
+            if (!esAdmin) return alert('Necesitas entrar como administrador.');
+            const correo1 = document.getElementById('correoDestino1').value.trim();
+            const correo2 = document.getElementById('correoDestino2').value.trim();
+            const valido = x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
+            if (!valido(correo1) || !valido(correo2) || correo1.toLowerCase() === correo2.toLowerCase())
+                return alert('Captura dos correos válidos y diferentes.');
+            try {
+                await updateDoc(doc(db, 'configuracion', 'reporteMensual'), { destinatarios: [correo1, correo2], actualizado: new Date() }).catch(async e => {
+                    if (e.code === 'not-found' || e.code === 'invalid-argument') {
+                        const { setDoc } = await import('https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js');
+                        await setDoc(doc(db, 'configuracion', 'reporteMensual'), { destinatarios: [correo1, correo2], actualizado: new Date() });
+                    } else throw e;
+                });
+                document.getElementById('estadoCorreos').textContent = 'Destinatarios guardados correctamente.';
+            } catch (e) { console.error(e); alert('No se pudieron guardar los correos. Revisa los permisos de Firestore.'); }
+        };
+        async function cargarDestinatarios() {
+            try {
+                const { getDoc } = await import('https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js');
+                const snap = await getDoc(doc(db, 'configuracion', 'reporteMensual'));
+                if (snap.exists()) {
+                    const d = snap.data();
+                    document.getElementById('correoDestino1').value = d.destinatarios?.[0] || '';
+                    document.getElementById('correoDestino2').value = d.destinatarios?.[1] || '';
+                    document.getElementById('estadoCorreos').textContent = 'Destinatarios configurados.';
+                }
+            } catch (e) { console.warn('No fue posible cargar destinatarios', e); }
         }
 
         window.actualizarSeleccion = (tipo, id, marcado) => {
@@ -202,6 +381,59 @@
             meses += hoy.getMonth();
             if (hoy.getDate() < inicio.getDate()) meses--;
             return meses > 0 ? meses : 0;
+        }
+
+        // Calcula los importes por mes SOLO para préstamos que tengan
+        // historialMensualidades. Los demás conservan su cálculo anterior.
+        function claveMes(fecha) {
+            return String(fecha || '').slice(0, 7);
+        }
+
+        // El nuevo importe entra en vigor en el mes del abono si este ocurre
+        // antes o el mismo día del vencimiento mensual; de lo contrario, al siguiente.
+        function mesEfectivoPorFecha(fechaMovimiento, fechaInicio) {
+            const [y, m, d] = String(fechaMovimiento).split('-').map(Number);
+            const diaVencimiento = Number(String(fechaInicio || '').slice(8, 10)) || 1;
+            const base = new Date(y, m - 1 + (d > diaVencimiento ? 1 : 0), 1, 12);
+            return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function actualizarTramosMensualidad(item, desde, montoNuevo, montoBase) {
+            const tramos = Array.isArray(item.historialMensualidades) && item.historialMensualidades.length
+                ? [...item.historialMensualidades].map(x => ({ desde: String(x.desde), monto: Number(x.monto || 0) }))
+                : [{ desde: claveMes(item.fechaInicio), monto: Number(montoBase || 0) }];
+            const existentes = tramos.filter(x => x.desde !== desde);
+            existentes.push({ desde, monto: Number(montoNuevo || 0) });
+            existentes.sort((a, b) => a.desde.localeCompare(b.desde));
+            return existentes;
+        }
+
+        function fechaAniversario(fechaInicio, numeroMes) {
+            const [y, m, d] = fechaInicio.split('-').map(Number);
+            const primerDia = new Date(y, (m - 1) + numeroMes, 1);
+            const ultimoDia = new Date(primerDia.getFullYear(), primerDia.getMonth() + 1, 0).getDate();
+            const dia = Math.min(d, ultimoDia);
+            return new Date(primerDia.getFullYear(), primerDia.getMonth(), dia, 12);
+        }
+
+        function totalMensualidadesConHistorial(item, mesesDebidos) {
+            const historial = Array.isArray(item.historialMensualidades)
+                ? [...item.historialMensualidades].sort((a, b) => String(a.desde).localeCompare(String(b.desde)))
+                : [];
+            if (!historial.length) return null;
+
+            let total = 0;
+            for (let i = 1; i <= mesesDebidos; i++) {
+                const mesVencido = fechaAniversario(item.fechaInicio, i);
+                const clave = `${mesVencido.getFullYear()}-${String(mesVencido.getMonth() + 1).padStart(2, '0')}`;
+                let importe = 0;
+                for (const tramo of historial) {
+                    if (String(tramo.desde) <= clave) importe = Number(tramo.monto || 0);
+                    else break;
+                }
+                total += importe;
+            }
+            return total;
         }
 
         window.cerrarModal = () => document.getElementById('mainModal').classList.remove('flex');
@@ -271,12 +503,14 @@
             if (version !== renderVersion) return;
 
             lista.innerHTML = "";
-            let totalG = 0;
+            let totalG = 0, totalRedito = 0, clientesActivos = 0, liquidados = 0;
             const filtro = document.getElementById('filtroNombre').value.trim().toLocaleLowerCase('es-MX');
 
             for (const registro of registros) {
                 const { id, item, pagado } = registro;
                 const isFinalizado = item.finalizado === true;
+                if (isFinalizado) liquidados++;
+                if (!isFinalizado) { clientesActivos++; totalRedito += Number(item.redito || 0); }
                 if (!mostrarPagados && isFinalizado) continue;
                 if (filtro && !String(item.nombre || '').toLocaleLowerCase('es-MX').includes(filtro)) continue;
 
@@ -284,7 +518,12 @@
 
                 const mesesDebidos = mesesTranscurridos(item.fechaInicio);
                 const ajusteAtraso = Number(item.ajusteAtraso || 0);
-                const totalQueDebioPagar = (mesesDebidos * Number(item.redito || 0)) + ajusteAtraso;
+                const totalPorHistorial = totalMensualidadesConHistorial(item, mesesDebidos);
+                // Compatibilidad: los préstamos sin historialMensualidades mantienen
+                // exactamente la fórmula anterior y no se modifican sus datos.
+                const totalQueDebioPagar = totalPorHistorial !== null
+                    ? totalPorHistorial
+                    : (mesesDebidos * Number(item.redito || 0)) + ajusteAtraso;
                 const saldoFinal = isFinalizado ? 0 : Math.max(0, totalQueDebioPagar - pagado);
 
                 let botones = '';
@@ -292,6 +531,8 @@
                     if (!isFinalizado) {
                         botones = `
                         <div class="flex gap-1.5 mt-3 flex-wrap">
+                            <button onclick="verComentarios('${id}', '${item.nombre}')" class="bg-violet-900/50 text-violet-200 border border-violet-700 px-2 py-1 rounded text-[9px] font-bold uppercase">Comentarios</button>
+                            <button onclick="formAumentarCapital('${id}', '${item.nombre}', ${item.capital}, ${item.tasa})" class="bg-emerald-900/50 text-emerald-200 border border-emerald-700 px-2 py-1 rounded text-[9px] font-bold uppercase">Aumentar capital</button>
                             <button onclick="formPago('${id}', '${item.nombre}', ${item.redito})" class="bg-teal-600 text-slate-950 px-2 py-1 rounded text-[9px] font-bold uppercase">Pagar</button>
                             <button onclick="formAbonoCapital('${id}', '${item.nombre}', ${item.capital}, '${item.fechaInicio}', ${item.tasa}, ${ajusteAtraso})" class="bg-blue-600/20 text-blue-400 border border-blue-800 px-2 py-1 rounded text-[9px] font-bold uppercase">Abonar Cap</button>
                             <button onclick="condonarRedito('${id}', '${item.nombre}', ${item.redito})" class="bg-orange-600/20 text-orange-400 border border-orange-800 px-2 py-1 rounded text-[9px] font-bold uppercase">Condonar</button>
@@ -305,6 +546,7 @@
                         <div class="flex gap-1.5 mt-3">
                             <span class="text-[10px] font-bold text-teal-500 uppercase tracking-widest italic">✓ Liquidado</span>
                             <button onclick="verHistorial('${id}', '${item.nombre}')" class="bg-slate-700 text-white px-2 py-1 rounded text-[9px] font-bold uppercase">Historial</button>
+                            <button onclick="verComentarios('${id}', '${item.nombre}')" class="bg-violet-900/50 text-violet-200 border border-violet-700 px-2 py-1 rounded text-[9px] font-bold uppercase">Comentarios</button>
                             <button onclick="eliminarRegistro('${id}', '${item.nombre}')" class="bg-red-900/20 text-red-400 px-2 py-1 rounded text-[9px] font-bold uppercase ml-2">Borrar</button>
                         </div>`;
                     }
@@ -340,14 +582,123 @@
                     </tr>`;
             }
             document.getElementById('totalPrestadoValue').innerText = formatoDinero(totalG);
+            document.getElementById('metricCapital').innerText = formatoDinero(totalG);
+            document.getElementById('metricClientes').innerText = String(clientesActivos);
+            document.getElementById('metricRedito').innerText = formatoDinero(totalRedito);
+            document.getElementById('metricLiquidados').innerText = String(liquidados);
             actualizarSumaSeleccionada();
         }
 
         // --- FUNCIONES DE BASE DE DATOS ---
         window.marcarComoPagado = async (id, nombre) => {
             if(confirm(`¿Confirmas liquidación total de ${nombre}?`)) {
+                const anterior = lastSnap?.docs.find(x => x.id === id)?.data() || {};
                 await updateDoc(doc(db, "prestamos", id), { finalizado: true });
+                await guardarAuditoria(id, nombre, 'Liquidación', estadoPrestamo(anterior), { ...estadoPrestamo(anterior), finalizado: true });
             }
+        };
+
+        // Aumentos de capital: registra importe, fecha y saldo anterior/nuevo en auditoría.
+        window.formAumentarCapital = (id, nombre, capitalActual, tasa) => {
+            document.getElementById('modalTitle').innerText = 'Aumentar capital';
+            document.getElementById('modalUser').innerText = nombre;
+            document.getElementById('modalBody').innerHTML = `
+                <div class="space-y-4">
+                    <p class="text-sm text-slate-300">Capital actual: <strong class="text-white">${formatoDinero(capitalActual)}</strong></p>
+                    <label class="block text-xs font-bold text-slate-300 uppercase">Cantidad que se agrega</label>
+                    <input type="number" min="0.01" step="0.01" id="montoAumento" class="w-full p-4 rounded-xl text-xl font-bold" placeholder="0.00">
+                    <label class="block text-xs font-bold text-slate-300 uppercase">Fecha del aumento</label>
+                    <input type="date" id="fechaAumento" value="${new Date().toISOString().slice(0,10)}" class="w-full p-3 rounded-xl">
+                    <label class="block text-xs font-bold text-slate-300 uppercase">Comentario (opcional)</label>
+                    <textarea id="notaAumento" rows="3" class="w-full p-3 rounded-xl" placeholder="Motivo o detalle del aumento..."></textarea>
+                    <p class="text-xs text-slate-400">El nuevo capital y la mensualidad se actualizarán desde el mes indicado por la fecha.</p>
+                </div>`;
+            document.getElementById('btnGuardar').onclick = async () => {
+                const aumento = Number(document.getElementById('montoAumento').value);
+                const fecha = document.getElementById('fechaAumento').value;
+                const nota = document.getElementById('notaAumento').value.trim();
+                if (!Number.isFinite(aumento) || aumento <= 0 || !fecha) return alert('Captura una cantidad y fecha válidas.');
+                const actual = lastSnap?.docs.find(x => x.id === id)?.data() || {};
+                const capitalAnterior = Number(actual.capital ?? capitalActual);
+                const capitalNuevo = capitalAnterior + aumento;
+                const reditoAnterior = Number(actual.redito || (capitalAnterior * tasa / 100));
+                const reditoNuevo = capitalNuevo * (Number(actual.tasa ?? tasa) / 100);
+                const mesEfectivo = mesEfectivoPorFecha(fecha, actual.fechaInicio || fecha);
+                const historialMensualidades = actualizarTramosMensualidad(actual, mesEfectivo, reditoNuevo, reditoAnterior);
+                await updateDoc(doc(db, 'prestamos', id), {
+                    capital: capitalNuevo, redito: reditoNuevo, historialMensualidades
+                });
+                await guardarAuditoria(id, nombre, 'Aumento de capital', {
+                    capital: capitalAnterior, redito: reditoAnterior
+                }, {
+                    capital: capitalNuevo, redito: reditoNuevo, importe: aumento, fecha
+                }, (nota ? nota + ' · ' : '') + `Aumento de ${formatoDinero(aumento)}; nuevo capital ${formatoDinero(capitalNuevo)}. Nueva mensualidad efectiva desde ${mesEfectivo}.`);
+                cerrarModal();
+            };
+            document.getElementById('btnGuardar').style.display = 'block';
+            document.getElementById('mainModal').classList.add('flex');
+        };
+
+        // Comentarios independientes del historial de pagos; se pueden agregar, editar y borrar.
+        window.verComentarios = async (id, nombre) => {
+            document.getElementById('modalTitle').innerText = 'Comentarios y notas';
+            document.getElementById('modalUser').innerText = nombre;
+            document.getElementById('modalBody').innerHTML = '<p class="text-slate-400 text-sm">Cargando comentarios...</p>';
+            document.getElementById('btnGuardar').style.display = 'none';
+            document.getElementById('mainModal').classList.add('flex');
+            try {
+                const ref = collection(db, 'prestamos', id, 'comentarios');
+                const snap = await getDocs(query(ref, orderBy('timestamp', 'desc')));
+                let html = `<div class="mb-4 space-y-2">
+                    <label class="block text-xs font-bold uppercase text-slate-300">Agregar comentario en cualquier momento</label>
+                    <textarea id="nuevoComentario" rows="3" class="w-full p-3 rounded-xl" placeholder="Escribe una nota o comentario..."></textarea>
+                    <button onclick="agregarComentario('${id}', '${String(nombre).replace(/'/g, "\\\\'")}')" class="px-4 py-2 rounded-lg bg-violet-700 text-white text-xs font-bold">Guardar comentario</button>
+                </div><div class="border-t border-slate-700 pt-4">`;
+                if (snap.empty) html += '<p class="text-sm text-slate-400">Todavía no hay comentarios.</p>';
+                snap.forEach(d => {
+                    const c = d.data();
+                    const safe = String(c.texto || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+                    const fecha = c.timestamp?.toDate ? c.timestamp.toDate().toLocaleString('es-MX') : '';
+                    html += `<div class="p-3 mb-2 rounded-xl bg-slate-900 border border-slate-700">
+                        <p class="text-xs text-slate-400 mb-2">${fecha}</p>
+                        <p class="text-sm text-slate-100 whitespace-pre-wrap">${safe}</p>
+                        <div class="flex gap-3 mt-3">
+                            <button onclick="editarComentario('${id}','${d.id}','${String(nombre).replace(/'/g, "\\\\'")}')" class="text-blue-300 text-xs font-bold uppercase">Editar</button>
+                            <button onclick="borrarComentario('${id}','${d.id}','${String(nombre).replace(/'/g, "\\\\'")}')" class="text-red-300 text-xs font-bold uppercase">Borrar</button>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+                document.getElementById('modalBody').innerHTML = html;
+            } catch (e) {
+                console.error(e);
+                document.getElementById('modalBody').innerHTML = '<p class="text-red-300 text-sm">No se pudieron cargar los comentarios.</p>';
+            }
+        };
+        window.agregarComentario = async (id, nombre) => {
+            const texto = document.getElementById('nuevoComentario')?.value.trim();
+            if (!texto) return alert('Escribe un comentario antes de guardar.');
+            await addDoc(collection(db, 'prestamos', id, 'comentarios'), { texto, timestamp: new Date(), creado: new Date().toISOString() });
+            await guardarAuditoria(id, nombre, 'Comentario agregado', {}, {}, texto);
+            await verComentarios(id, nombre);
+        };
+        window.editarComentario = async (id, comentarioId, nombre) => {
+            const ref = doc(db, 'prestamos', id, 'comentarios', comentarioId);
+            const snap = await getDocs(collection(db, 'prestamos', id, 'comentarios'));
+            const encontrado = snap.docs.find(x => x.id === comentarioId);
+            if (!encontrado) return alert('No se encontró el comentario.');
+            const nuevo = prompt('Modifica el comentario:', encontrado.data().texto || '');
+            if (nuevo === null) return;
+            if (!nuevo.trim()) return alert('El comentario no puede quedar vacío.');
+            await updateDoc(ref, { texto: nuevo.trim(), editado: new Date(), timestamp: new Date() });
+            await guardarAuditoria(id, nombre, 'Comentario editado', {}, {}, nuevo.trim());
+            await verComentarios(id, nombre);
+        };
+        window.borrarComentario = async (id, comentarioId, nombre) => {
+            if (!confirm('¿Borrar este comentario?')) return;
+            await deleteDoc(doc(db, 'prestamos', id, 'comentarios', comentarioId));
+            await guardarAuditoria(id, nombre, 'Comentario eliminado', {}, {}, 'Se eliminó un comentario.');
+            await verComentarios(id, nombre);
         };
 
         window.formAbonoCapital = (id, nombre, capitalActual, fechaInicio, tasa, ajusteActual) => {
@@ -368,19 +719,20 @@
                 if (abono > capitalActual) return alert("El abono no puede superar el capital actual");
 
                 const nuevoCapital = capitalActual - abono;
-                const mesesPasados = mesesTranscurridos(fechaInicio);
                 const reditoViejo = capitalActual * (tasa / 100);
                 const reditoNuevo = nuevoCapital * (tasa / 100);
-
-                const diferenciaReditoTotal = (reditoViejo - reditoNuevo) * mesesPasados;
-                const nuevoAjusteAtraso = (ajusteActual || 0) + diferenciaReditoTotal;
                 const fechaAbono = document.getElementById('fAbono').value;
+                if (!fechaAbono) return alert('Selecciona la fecha del abono.');
+                const mesEfectivo = mesEfectivoPorFecha(fechaAbono, fechaInicio);
+                const datoActual = lastSnap?.docs.find(x => x.id === id)?.data() || { fechaInicio, capital: capitalActual, tasa };
+                const historialMensualidades = actualizarTramosMensualidad(datoActual, mesEfectivo, reditoNuevo, reditoViejo);
 
-                await updateDoc(doc(db, "prestamos", id), {
-                    capital: nuevoCapital,
-                    redito: reditoNuevo,
-                    ajusteAtraso: nuevoAjusteAtraso
-                });
+                // No se modifica ajusteAtraso: el abono cambia el importe del periodo
+                // efectivo en adelante, nunca recalcula ni descuenta meses ya vencidos.
+                const anterior = { capital: capitalActual, redito: reditoViejo, ajusteAtraso: Number(ajusteActual || 0) };
+                const despues = { capital: nuevoCapital, redito: reditoNuevo, historialMensualidades };
+                await updateDoc(doc(db, "prestamos", id), despues);
+                await guardarAuditoria(id, nombre, 'Abono a capital', anterior, { ...despues, importe: abono, fecha: fechaAbono }, `Nueva mensualidad efectiva desde ${mesEfectivo}.`);
 
                 await addDoc(collection(db, "prestamos", id, "historial_reditos"), {
                     monto: abono,
@@ -402,32 +754,74 @@
             document.getElementById('modalUser').innerText = nombre;
             document.getElementById('modalBody').innerHTML = `
                 <div class="space-y-4">
+                    <label class="block text-[10px] font-black text-slate-400 uppercase">Nombre del deudor</label>
+                    <input type="text" id="editNombre" value="${String(nombre).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" class="w-full p-3 rounded-xl" required>
                     <label class="block text-[10px] font-black text-slate-400 uppercase">Monto Capital</label>
                     <input type="number" id="editCap" value="${capital}" class="w-full p-4 rounded-xl bg-gray-950 text-teal-400 font-bold text-xl" placeholder="Capital">
                     <label class="block text-[10px] font-black text-slate-400 uppercase">Fecha de Inicio original</label>
                     <input type="date" id="editFechaIni" value="${fechaIni}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
                     <label class="block text-[10px] font-black text-slate-400 uppercase">Fecha de Vencimiento</label>
                     <input type="date" id="editFechaVen" value="${fechaVen || ''}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
+                    <div class="border-t border-slate-700 pt-4 mt-4">
+                        <p class="text-xs font-bold text-amber-400 mb-2">Cambio de mensualidad (opcional)</p>
+                        <p class="text-[11px] text-slate-400 mb-3">Úsalo únicamente cuando una mensualidad haya cambiado. No modifica los meses anteriores de otros préstamos.</p>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase">Mensualidad anterior</label>
+                        <input type="number" id="mensualidadAnterior" placeholder="Ej. 3200" class="w-full p-3 rounded-xl">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase mt-3">Aplicar nueva mensualidad desde</label>
+                        <input type="month" id="mesCambioMensualidad" value="2026-11" class="w-full p-3 rounded-xl">
+                        <p class="text-[10px] text-slate-500 mt-2">Nueva mensualidad calculada con el capital y porcentaje actuales: ${formatoDinero(Number(capital) * (Number(tasa) / 100))}</p>
+                    </div>
                 </div>`;
-                
+
             document.getElementById('btnGuardar').onclick = async () => {
+                const nuevoNombre = document.getElementById('editNombre').value.trim();
                 const nCap = Number(document.getElementById('editCap').value);
                 const fechaInicioForm = document.getElementById('editFechaIni').value;
-                
-                const mesesPasados = mesesTranscurridos(fechaInicioForm);
-                const reditoViejo = capital * (tasa / 100);
-                const reditoNuevo = nCap * (tasa / 100);
-                
-                const diferenciaReditoTotal = (reditoViejo - reditoNuevo) * mesesPasados;
-                const nuevoAjusteAtraso = (ajusteActual || 0) + diferenciaReditoTotal;
+                const fechaVenForm = document.getElementById('editFechaVen').value;
+                const mensualidadAnterior = Number(document.getElementById('mensualidadAnterior').value);
+                const mesCambio = document.getElementById('mesCambioMensualidad').value;
+                if (!nuevoNombre) return alert('El nombre del deudor no puede quedar vacío.');
+                if (!Number.isFinite(nCap) || nCap <= 0 || !fechaInicioForm) return alert("Verifica el capital y la fecha de inicio.");
 
-                await updateDoc(doc(db, "prestamos", id), { 
-                    capital: nCap, 
+                const reditoNuevo = nCap * (tasa / 100);
+                const cambios = {
+                    nombre: nuevoNombre,
+                    capital: nCap,
                     fechaInicio: fechaInicioForm,
-                    vencimiento: document.getElementById('editFechaVen').value, 
-                    redito: reditoNuevo,
-                    ajusteAtraso: nuevoAjusteAtraso
-                });
+                    vencimiento: fechaVenForm,
+                    redito: reditoNuevo
+                };
+                const datoActual = lastSnap?.docs.find(x => x.id === id)?.data() || {};
+                const capitalCambio = Number(nCap) !== Number(capital);
+                const capturaMensualidadAnterior = document.getElementById('mensualidadAnterior').value.trim() !== '';
+
+                // Si cambia el capital, exige indicar el importe anterior y el periodo
+                // de entrada en vigor para no recalcular meses previos silenciosamente.
+                if (capitalCambio && !capturaMensualidadAnterior && !Array.isArray(datoActual.historialMensualidades)) {
+                    return alert('Para cambiar el capital sin alterar meses anteriores, captura la mensualidad anterior y el mes desde el que aplica la nueva mensualidad.');
+                }
+                if (capturaMensualidadAnterior) {
+                    if (mensualidadAnterior <= 0 || !/^\d{4}-\d{2}$/.test(mesCambio)) {
+                        return alert('Captura una mensualidad anterior válida y el mes desde el que cambia.');
+                    }
+                    const mesInicio = claveMes(fechaInicioForm);
+                    if (mesCambio < mesInicio) return alert('El mes del cambio no puede ser anterior al inicio del préstamo.');
+                    const base = Array.isArray(datoActual.historialMensualidades) && datoActual.historialMensualidades.length
+                        ? datoActual.historialMensualidades
+                        : [{ desde: mesInicio, monto: mensualidadAnterior }];
+                    cambios.historialMensualidades = actualizarTramosMensualidad({ ...datoActual, fechaInicio: fechaInicioForm, historialMensualidades: base }, mesCambio, reditoNuevo, mensualidadAnterior);
+                } else if (Array.isArray(datoActual.historialMensualidades)) {
+                    // Mantiene intacto el historial de periodos existente.
+                    cambios.historialMensualidades = datoActual.historialMensualidades;
+                }
+                // ajusteAtraso queda intacto en ediciones normales: no se hacen ajustes retroactivos.
+
+                const datoAnterior = lastSnap?.docs.find(x => x.id === id)?.data() || {};
+                const antesAuditoria = estadoPrestamo(datoAnterior);
+                await updateDoc(doc(db, "prestamos", id), cambios);
+                const despuesAuditoria = estadoPrestamo({ ...datoAnterior, ...cambios });
+                await guardarAuditoria(id, nuevoNombre, 'Edición del préstamo', antesAuditoria, despuesAuditoria,
+                    `Nombre: ${nombre} → ${nuevoNombre}. ` + (cambios.historialMensualidades ? `Cambio de mensualidad desde ${mesCambio}; mensualidad anterior capturada: ${formatoDinero(mensualidadAnterior)}.` : 'Edición general del préstamo.'));
                 cerrarModal();
             };
             document.getElementById('btnGuardar').style.display = 'block';
@@ -442,11 +836,13 @@
                 <input type="date" id="fRedito" value="${new Date().toISOString().split('T')[0]}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
             `;
             document.getElementById('btnGuardar').onclick = async () => {
+                const importePago = Number(document.getElementById('mRedito').value);
+                const fechaPago = document.getElementById('fRedito').value;
+                if (!Number.isFinite(importePago) || importePago <= 0 || !fechaPago) return alert('Captura un pago y una fecha válidos.');
                 await addDoc(collection(db, "prestamos", id, "historial_reditos"), { 
-                    monto: Number(document.getElementById('mRedito').value), 
-                    valorContable: Number(document.getElementById('mRedito').value), 
-                    fecha: document.getElementById('fRedito').value, timestamp: new Date() 
+                    monto: importePago, valorContable: importePago, fecha: fechaPago, timestamp: new Date() 
                 });
+                await guardarAuditoria(id, nombre, 'Pago', {}, { importe: importePago, fecha: fechaPago }, 'Pago registrado en el historial financiero.');
                 historialCache.delete(id);
                 cerrarModal();
             };
@@ -459,7 +855,10 @@
                 addDoc(collection(db, "prestamos", id, "historial_reditos"), { 
                     monto: 0, valorContable: redito, nota: "Condonado", 
                     fecha: new Date().toISOString().split('T')[0], timestamp: new Date() 
-                }).then(() => historialCache.delete(id));
+                }).then(async () => {
+                    await guardarAuditoria(id, nombre, 'Condonación', {}, { importe: redito, fecha: new Date().toISOString().split('T')[0] }, 'Se condonó una mensualidad.');
+                    historialCache.delete(id);
+                });
             }
         };
 
@@ -494,18 +893,24 @@
         };
 
         window.eliminarRegistro = async (id, nombre) => { 
-            if(confirm(`¿ELIMINAR TODO EL REGISTRO DE ${nombre}?`)) await deleteDoc(doc(db, "prestamos", id)); 
+            if(confirm(`¿ELIMINAR TODO EL REGISTRO DE ${nombre}?`)) {
+                const dato = lastSnap?.docs.find(x => x.id === id)?.data() || {};
+                await guardarAuditoria(id, nombre, 'Eliminación del préstamo', estadoPrestamo(dato), {}, 'Se eliminó el documento principal. Los subdocumentos de historial no se eliminan automáticamente en Firestore.');
+                await deleteDoc(doc(db, "prestamos", id));
+            }
         };
 
         document.getElementById('loanForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const cap = Number(document.getElementById('amount').value);
             const tasa = Number(document.getElementById('interest').value);
-            await addDoc(collection(db, "prestamos"), {
+            const nuevoPrestamo = {
                 nombre: document.getElementById('debtor').value, capital: cap, tasa: tasa, redito: cap * (tasa / 100),
                 fechaInicio: document.getElementById('startDate').value, vencimiento: document.getElementById('dueDate').value, 
                 timestamp: new Date(), finalizado: false, ajusteAtraso: 0
-            });
+            };
+            const nuevoRef = await addDoc(collection(db, "prestamos"), nuevoPrestamo);
+            await guardarAuditoria(nuevoRef.id, nuevoPrestamo.nombre, 'Préstamo creado', {}, estadoPrestamo(nuevoPrestamo), 'Registro inicial creado desde PrestaControl Pro.');
             e.target.reset();
         });
 
