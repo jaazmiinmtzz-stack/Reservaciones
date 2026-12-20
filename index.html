@@ -148,8 +148,14 @@
                     <input type="date" id="startDate" class="w-full p-3.5 rounded-xl text-sm" required>
                 </div>
                 <div class="md:col-span-3">
-                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Vencimiento</label>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Primer pago de rédito / día mensual</label>
                     <input type="date" id="dueDate" class="w-full p-3.5 rounded-xl text-sm" required>
+                    <p class="text-[10px] text-slate-500 mt-1">Los siguientes réditos vencen el mismo día de cada mes.</p>
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-[10px] font-black text-amber-400 uppercase mb-2">Fecha acordada para liquidar todo el préstamo</label>
+                    <input type="date" id="fechaLiquidacion" class="w-full p-3.5 rounded-xl text-sm" required>
+                    <p class="text-[10px] text-slate-500 mt-1">Fecha compromiso en que el vecino dijo que devolverá el capital y liquidará el préstamo.</p>
                 </div>
                 <button type="submit" class="md:col-span-12 action-primary font-extrabold py-4 rounded-2xl transition-all uppercase text-[11px] tracking-widest">Registrar Préstamo</button>
             </form>
@@ -186,7 +192,8 @@
                             <th class="px-6 py-5 text-center text-[10px] font-black text-teal-500 uppercase tracking-widest">%</th>
                             <th class="px-6 py-5 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">Rédito</th>
                             <th class="px-6 py-5 text-right text-[10px] font-black text-teal-400 uppercase tracking-widest">Atraso</th>
-                            <th class="px-6 py-5 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Vencimiento</th>
+                            <th class="px-6 py-5 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Día de rédito</th>
+                            <th class="px-6 py-5 text-center text-[10px] font-black text-amber-400 uppercase tracking-widest">Compromiso de liquidación</th>
                         </tr>
                     </thead>
                     <tbody id="loanList" class="divide-y divide-slate-800"></tbody>
@@ -245,6 +252,8 @@
                 redito: Number(d.redito || 0),
                 fechaInicio: d.fechaInicio || '',
                 vencimiento: d.vencimiento || '',
+                fechaPrimerPago: d.fechaPrimerPago || '',
+                fechaLiquidacion: d.fechaLiquidacion || '',
                 ajusteAtraso: Number(d.ajusteAtraso || 0),
                 finalizado: d.finalizado === true
             };
@@ -274,7 +283,7 @@
                 eventos.forEach(ev => {
                     const a = ev.data();
                     const antes = a.antes || {}, despues = a.despues || {};
-                    const campos = ['capital','tasa','redito','ajusteAtraso','fechaInicio','vencimiento','finalizado'];
+                    const campos = ['capital','tasa','redito','ajusteAtraso','fechaInicio','vencimiento','fechaPrimerPago','finalizado'];
                     let detalle = '';
                     campos.forEach(k => {
                         if (antes[k] !== undefined || despues[k] !== undefined) {
@@ -373,7 +382,17 @@
         });
         actualizarEstadoAdmin();
 
-        const fFecha = (f) => f ? new Date(f + "T12:00:00").toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : "---";
+        // Devuelve la fecha del calendario local (México), evitando el desfase
+        // de un día que puede provocar toISOString() al convertir a UTC.
+        function fechaHoyLocalISO() {
+            const hoy = new Date();
+            const anio = hoy.getFullYear();
+            const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dia = String(hoy.getDate()).padStart(2, '0');
+            return `${anio}-${mes}-${dia}`;
+        }
+
+        const fFecha = (f) => f ? new Date(f + "T12:00:00").toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : "---";
 
         function mesesTranscurridos(fecha) {
             const inicio = new Date(fecha + "T12:00:00");
@@ -385,6 +404,24 @@
             return meses > 0 ? meses : 0;
         }
 
+        // Los préstamos nuevos guardan fechaPrimerPago. Su calendario mensual
+        // parte de esa fecha; los registros antiguos siguen usando fechaInicio.
+        function fechaVencimientoMensual(item, numeroMes) {
+            const base = item.fechaPrimerPago || item.fechaInicio;
+            return fechaAniversario(base, numeroMes);
+        }
+
+        function mesesDebidosPrestamo(item) {
+            if (!item.fechaPrimerPago) return mesesTranscurridos(item.fechaInicio);
+            const primerPago = new Date(item.fechaPrimerPago + 'T12:00:00');
+            const hoy = new Date();
+            hoy.setHours(12, 0, 0, 0);
+            if (hoy < primerPago) return 0;
+            let meses = (hoy.getFullYear() - primerPago.getFullYear()) * 12 + hoy.getMonth() - primerPago.getMonth();
+            if (fechaVencimientoMensual(item, meses) > hoy) meses--;
+            return Math.max(0, meses + 1);
+        }
+
         // Calcula los importes por mes SOLO para préstamos que tengan
         // historialMensualidades. Los demás conservan su cálculo anterior.
         function claveMes(fecha) {
@@ -393,9 +430,9 @@
 
         // El nuevo importe entra en vigor en el mes del abono si este ocurre
         // antes o el mismo día del vencimiento mensual; de lo contrario, al siguiente.
-        function mesEfectivoPorFecha(fechaMovimiento, fechaInicio) {
+        function mesEfectivoPorFecha(fechaMovimiento, fechaInicio, fechaPrimerPago = '') {
             const [y, m, d] = String(fechaMovimiento).split('-').map(Number);
-            const diaVencimiento = Number(String(fechaInicio || '').slice(8, 10)) || 1;
+            const diaVencimiento = Number(String(fechaPrimerPago || fechaInicio || '').slice(8, 10)) || 1;
             const base = new Date(y, m - 1 + (d > diaVencimiento ? 1 : 0), 1, 12);
             return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}`;
         }
@@ -403,7 +440,7 @@
         function actualizarTramosMensualidad(item, desde, montoNuevo, montoBase) {
             const tramos = Array.isArray(item.historialMensualidades) && item.historialMensualidades.length
                 ? [...item.historialMensualidades].map(x => ({ desde: String(x.desde), monto: Number(x.monto || 0) }))
-                : [{ desde: claveMes(item.fechaInicio), monto: Number(montoBase || 0) }];
+                : [{ desde: claveMes(item.fechaPrimerPago || item.fechaInicio), monto: Number(montoBase || 0) }];
             const existentes = tramos.filter(x => x.desde !== desde);
             existentes.push({ desde, monto: Number(montoNuevo || 0) });
             existentes.sort((a, b) => a.desde.localeCompare(b.desde));
@@ -426,7 +463,9 @@
 
             let total = 0;
             for (let i = 1; i <= mesesDebidos; i++) {
-                const mesVencido = fechaAniversario(item.fechaInicio, i);
+                const mesVencido = item.fechaPrimerPago
+                    ? fechaVencimientoMensual(item, i - 1)
+                    : fechaAniversario(item.fechaInicio, i);
                 const clave = `${mesVencido.getFullYear()}-${String(mesVencido.getMonth() + 1).padStart(2, '0')}`;
                 let importe = 0;
                 for (const tramo of historial) {
@@ -518,7 +557,7 @@
 
                 if (!isFinalizado) totalG += Number(item.capital || 0);
 
-                const mesesDebidos = mesesTranscurridos(item.fechaInicio);
+                const mesesDebidos = mesesDebidosPrestamo(item);
                 const ajusteAtraso = Number(item.ajusteAtraso || 0);
                 const totalPorHistorial = totalMensualidadesConHistorial(item, mesesDebidos);
                 // Compatibilidad: los préstamos sin historialMensualidades mantienen
@@ -581,6 +620,7 @@
                             <p class="${saldoFinal > 0 ? 'text-red-400' : 'text-teal-500'} font-black text-base">$${saldoFinal.toLocaleString()}</p>
                         </td>
                         <td class="px-6 py-5 text-center text-xs text-slate-500 font-medium">${fFecha(item.vencimiento)}</td>
+                        <td class="px-6 py-5 text-center text-xs font-bold text-amber-300">${fFecha(item.fechaLiquidacion)}</td>
                     </tr>`;
             }
             document.getElementById('totalPrestadoValue').innerText = formatoDinero(totalG);
@@ -610,7 +650,7 @@
                     <label class="block text-xs font-bold text-slate-300 uppercase">Cantidad que se agrega</label>
                     <input type="number" min="0.01" step="0.01" id="montoAumento" class="w-full p-4 rounded-xl text-xl font-bold" placeholder="0.00">
                     <label class="block text-xs font-bold text-slate-300 uppercase">Fecha del aumento</label>
-                    <input type="date" id="fechaAumento" value="${new Date().toISOString().slice(0,10)}" class="w-full p-3 rounded-xl">
+                    <input type="date" id="fechaAumento" value="${fechaHoyLocalISO()}" class="w-full p-3 rounded-xl">
                     <label class="block text-xs font-bold text-slate-300 uppercase">Comentario (opcional)</label>
                     <textarea id="notaAumento" rows="3" class="w-full p-3 rounded-xl" placeholder="Motivo o detalle del aumento..."></textarea>
                     <p class="text-xs text-slate-400">El nuevo capital y la mensualidad se actualizarán desde el mes indicado por la fecha.</p>
@@ -625,7 +665,7 @@
                 const capitalNuevo = capitalAnterior + aumento;
                 const reditoAnterior = Number(actual.redito || (capitalAnterior * tasa / 100));
                 const reditoNuevo = capitalNuevo * (Number(actual.tasa ?? tasa) / 100);
-                const mesEfectivo = mesEfectivoPorFecha(fecha, actual.fechaInicio || fecha);
+                const mesEfectivo = mesEfectivoPorFecha(fecha, actual.fechaInicio || fecha, actual.fechaPrimerPago || '');
                 const historialMensualidades = actualizarTramosMensualidad(actual, mesEfectivo, reditoNuevo, reditoAnterior);
                 await updateDoc(doc(db, 'prestamos', id), {
                     capital: capitalNuevo, redito: reditoNuevo, historialMensualidades
@@ -712,7 +752,7 @@
                     <label class="block text-[10px] font-black text-slate-400 uppercase">Monto a abonar al capital</label>
                     <input type="number" id="montoAbono" placeholder="0" class="w-full p-4 rounded-xl bg-gray-950 text-teal-400 font-bold text-xl">
                     <label class="block text-[10px] font-black text-slate-400 uppercase">Fecha del Abono</label>
-                    <input type="date" id="fAbono" value="${new Date().toISOString().split('T')[0]}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
+                    <input type="date" id="fAbono" value="${fechaHoyLocalISO()}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
                 </div>`;
                 
             document.getElementById('btnGuardar').onclick = async () => {
@@ -725,8 +765,8 @@
                 const reditoNuevo = nuevoCapital * (tasa / 100);
                 const fechaAbono = document.getElementById('fAbono').value;
                 if (!fechaAbono) return alert('Selecciona la fecha del abono.');
-                const mesEfectivo = mesEfectivoPorFecha(fechaAbono, fechaInicio);
                 const datoActual = lastSnap?.docs.find(x => x.id === id)?.data() || { fechaInicio, capital: capitalActual, tasa };
+                const mesEfectivo = mesEfectivoPorFecha(fechaAbono, fechaInicio, datoActual.fechaPrimerPago || '');
                 const historialMensualidades = actualizarTramosMensualidad(datoActual, mesEfectivo, reditoNuevo, reditoViejo);
 
                 // No se modifica ajusteAtraso: el abono cambia el importe del periodo
@@ -762,8 +802,10 @@
                     <input type="number" id="editCap" value="${capital}" class="w-full p-4 rounded-xl bg-gray-950 text-teal-400 font-bold text-xl" placeholder="Capital">
                     <label class="block text-[10px] font-black text-slate-400 uppercase">Fecha de Inicio original</label>
                     <input type="date" id="editFechaIni" value="${fechaIni}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
-                    <label class="block text-[10px] font-black text-slate-400 uppercase">Fecha de Vencimiento</label>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase">Primer pago / día mensual de rédito</label>
                     <input type="date" id="editFechaVen" value="${fechaVen || ''}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
+                    <label class="block text-[10px] font-black text-amber-400 uppercase mt-3">Fecha acordada para liquidar todo</label>
+                    <input type="date" id="editFechaLiquidacion" value="${(lastSnap?.docs.find(x => x.id === id)?.data()?.fechaLiquidacion) || ''}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
                     <div class="border-t border-slate-700 pt-4 mt-4">
                         <p class="text-xs font-bold text-amber-400 mb-2">Cambio de mensualidad (opcional)</p>
                         <p class="text-[11px] text-slate-400 mb-3">Úsalo únicamente cuando una mensualidad haya cambiado. No modifica los meses anteriores de otros préstamos.</p>
@@ -780,10 +822,12 @@
                 const nCap = Number(document.getElementById('editCap').value);
                 const fechaInicioForm = document.getElementById('editFechaIni').value;
                 const fechaVenForm = document.getElementById('editFechaVen').value;
+                const fechaLiquidacionForm = document.getElementById('editFechaLiquidacion').value;
                 const mensualidadAnterior = Number(document.getElementById('mensualidadAnterior').value);
                 const mesCambio = document.getElementById('mesCambioMensualidad').value;
                 if (!nuevoNombre) return alert('El nombre del deudor no puede quedar vacío.');
                 if (!Number.isFinite(nCap) || nCap <= 0 || !fechaInicioForm) return alert("Verifica el capital y la fecha de inicio.");
+                if (!fechaLiquidacionForm || fechaLiquidacionForm < fechaInicioForm) return alert('La fecha acordada de liquidación debe ser igual o posterior a la fecha de inicio.');
 
                 const reditoNuevo = nCap * (tasa / 100);
                 const cambios = {
@@ -791,9 +835,14 @@
                     capital: nCap,
                     fechaInicio: fechaInicioForm,
                     vencimiento: fechaVenForm,
+                    fechaLiquidacion: fechaLiquidacionForm,
                     redito: reditoNuevo
                 };
                 const datoActual = lastSnap?.docs.find(x => x.id === id)?.data() || {};
+                if (datoActual.fechaPrimerPago) {
+                    if (!fechaVenForm || fechaVenForm <= fechaInicioForm) return alert('El primer pago debe ser posterior a la fecha de inicio.');
+                    cambios.fechaPrimerPago = fechaVenForm;
+                }
                 const capitalCambio = Number(nCap) !== Number(capital);
                 const capturaMensualidadAnterior = document.getElementById('mensualidadAnterior').value.trim() !== '';
 
@@ -806,7 +855,7 @@
                     if (mensualidadAnterior <= 0 || !/^\d{4}-\d{2}$/.test(mesCambio)) {
                         return alert('Captura una mensualidad anterior válida y el mes desde el que cambia.');
                     }
-                    const mesInicio = claveMes(fechaInicioForm);
+                    const mesInicio = claveMes(datoActual.fechaPrimerPago || fechaInicioForm);
                     if (mesCambio < mesInicio) return alert('El mes del cambio no puede ser anterior al inicio del préstamo.');
                     const base = Array.isArray(datoActual.historialMensualidades) && datoActual.historialMensualidades.length
                         ? datoActual.historialMensualidades
@@ -835,7 +884,7 @@
             document.getElementById('modalUser').innerText = nombre;
             document.getElementById('modalBody').innerHTML = `
                 <input type="number" id="mRedito" value="${redito}" class="w-full p-4 rounded-xl bg-gray-950 text-teal-400 font-bold text-xl mb-4">
-                <input type="date" id="fRedito" value="${new Date().toISOString().split('T')[0]}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
+                <input type="date" id="fRedito" value="${fechaHoyLocalISO()}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
             `;
             document.getElementById('btnGuardar').onclick = async () => {
                 const importePago = Number(document.getElementById('mRedito').value);
@@ -854,11 +903,12 @@
 
         window.condonarRedito = (id, nombre, redito) => {
             if(confirm(`¿Condonar un mes ($${redito}) a ${nombre}?`)) {
+                const fechaCondonacion = fechaHoyLocalISO();
                 addDoc(collection(db, "prestamos", id, "historial_reditos"), { 
                     monto: 0, valorContable: redito, nota: "Condonado", 
-                    fecha: new Date().toISOString().split('T')[0], timestamp: new Date() 
+                    fecha: fechaCondonacion, timestamp: new Date() 
                 }).then(async () => {
-                    await guardarAuditoria(id, nombre, 'Condonación', {}, { importe: redito, fecha: new Date().toISOString().split('T')[0] }, 'Se condonó una mensualidad.');
+                    await guardarAuditoria(id, nombre, 'Condonación', {}, { importe: redito, fecha: fechaCondonacion }, 'Se condonó una mensualidad.');
                     historialCache.delete(id);
                 });
             }
@@ -906,9 +956,16 @@
             e.preventDefault();
             const cap = Number(document.getElementById('amount').value);
             const tasa = Number(document.getElementById('interest').value);
+            const fechaInicioCapturada = document.getElementById('startDate').value;
+            const primerPagoCapturado = document.getElementById('dueDate').value;
+            const fechaLiquidacionCapturada = document.getElementById('fechaLiquidacion').value;
+            if (!fechaInicioCapturada || !primerPagoCapturado || primerPagoCapturado <= fechaInicioCapturada) return alert('El primer pago debe ser una fecha posterior a la fecha de inicio.');
+            if (!fechaLiquidacionCapturada || fechaLiquidacionCapturada < fechaInicioCapturada) return alert('Captura la fecha acordada para liquidar todo el préstamo.');
             const nuevoPrestamo = {
                 nombre: document.getElementById('debtor').value, capital: cap, tasa: tasa, redito: cap * (tasa / 100),
-                fechaInicio: document.getElementById('startDate').value, vencimiento: document.getElementById('dueDate').value, 
+                fechaInicio: document.getElementById('startDate').value, vencimiento: document.getElementById('dueDate').value,
+                fechaPrimerPago: document.getElementById('dueDate').value,
+                fechaLiquidacion: fechaLiquidacionCapturada,
                 timestamp: new Date(), finalizado: false, ajusteAtraso: 0
             };
             const nuevoRef = await addDoc(collection(db, "prestamos"), nuevoPrestamo);
@@ -920,3 +977,7 @@
 </body>
 </html>
 
+
+            
+                
+         
