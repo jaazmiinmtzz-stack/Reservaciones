@@ -654,13 +654,10 @@
                     if (!isFinalizado) {
                         botones = `
                         <div class="flex gap-1.5 mt-3 flex-wrap">
-                            <button onclick="verComentarios('${id}', '${item.nombre}')" class="bg-violet-900/50 text-violet-200 border border-violet-700 px-2 py-1 rounded text-[9px] font-bold uppercase">Comentarios</button>
-                            <button onclick="formAumentarCapital('${id}', '${item.nombre}', ${item.capital}, ${item.tasa})" class="bg-emerald-900/50 text-emerald-200 border border-emerald-700 px-2 py-1 rounded text-[9px] font-bold uppercase">Aumentar capital</button>
                             <button onclick="formPago('${id}', '${item.nombre}', ${item.redito})" class="bg-teal-600 text-slate-950 px-2 py-1 rounded text-[9px] font-bold uppercase">Pagar</button>
                             <button onclick="formAbonoCapital('${id}', '${item.nombre}', ${item.capital}, '${item.fechaInicio}', ${item.tasa}, ${ajusteAtraso})" class="bg-blue-600/20 text-blue-400 border border-blue-800 px-2 py-1 rounded text-[9px] font-bold uppercase">Abonar Cap</button>
                             <button onclick="condonarRedito('${id}', '${item.nombre}', ${item.redito})" class="bg-orange-600/20 text-orange-400 border border-orange-800 px-2 py-1 rounded text-[9px] font-bold uppercase">Condonar</button>
-                            <button onclick="verHistorial('${id}', '${item.nombre}')" class="bg-slate-700 text-white px-2 py-1 rounded text-[9px] font-bold uppercase">Historial</button>
-                            <button onclick="formEditGral('${id}', '${item.nombre}', ${item.capital}, '${item.fechaInicio}', '${item.vencimiento}', ${item.tasa}, ${ajusteAtraso})" class="bg-slate-700 text-white px-2 py-1 rounded text-[9px] font-bold uppercase">Editar</button>
+                            <button onclick="formEditGral('${id}', '${item.nombre}', ${item.capital}, '${item.fechaInicio}', '${item.vencimiento}', ${item.tasa}, ${ajusteAtraso})" class="bg-emerald-900/50 text-emerald-200 border border-emerald-700 px-2 py-1 rounded text-[9px] font-bold uppercase">⚙️ Ajustar préstamo</button>
                             <button onclick="marcarComoPagado('${id}', '${item.nombre}')" class="bg-teal-900/50 text-teal-300 border border-teal-700 px-2 py-1 rounded text-[9px] font-bold uppercase">Liquidar</button>
                             <button onclick="eliminarRegistro('${id}', '${item.nombre}')" class="bg-red-900/40 text-red-400 border border-red-800 px-2 py-1 rounded text-[9px] font-bold uppercase">Borrar</button>
                         </div>`;
@@ -668,8 +665,6 @@
                         botones = `
                         <div class="flex gap-1.5 mt-3">
                             <span class="text-[10px] font-bold text-teal-500 uppercase tracking-widest italic">✓ Liquidado</span>
-                            <button onclick="verHistorial('${id}', '${item.nombre}')" class="bg-slate-700 text-white px-2 py-1 rounded text-[9px] font-bold uppercase">Historial</button>
-                            <button onclick="verComentarios('${id}', '${item.nombre}')" class="bg-violet-900/50 text-violet-200 border border-violet-700 px-2 py-1 rounded text-[9px] font-bold uppercase">Comentarios</button>
                             <button onclick="eliminarRegistro('${id}', '${item.nombre}')" class="bg-red-900/20 text-red-400 px-2 py-1 rounded text-[9px] font-bold uppercase ml-2">Borrar</button>
                         </div>`;
                     }
@@ -683,6 +678,12 @@
                                 ${isFinalizado ? '<span class="bg-teal-500 text-slate-900 text-[8px] px-1.5 py-0.5 rounded-full font-black">PAGADO</span>' : ''}
                             </div>
                             ${botones}
+                            <details class="mt-3 text-left" ontoggle="if(this.open)cargarResumenPrestamo('${id}', this)">
+                                <summary class="cursor-pointer text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-teal-300">▸ Ver historial y comentarios aquí</summary>
+                                <div class="mt-2 p-3 rounded-xl bg-slate-950/60 border border-slate-700" data-resumen-prestamo>
+                                    <p class="text-[11px] text-slate-500">Abre esta sección para consultar los movimientos y comentarios del préstamo.</p>
+                                </div>
+                            </details>
                         </td>
                         <td class="px-6 py-5 text-center text-xs text-slate-400">${fFecha(item.fechaInicio)}</td>
                         <td class="px-6 py-5 text-right font-bold text-slate-100">
@@ -714,115 +715,102 @@
         }
 
         // --- FUNCIONES DE BASE DE DATOS ---
+        // Liquidación manual: registra el importe realmente recibido y la fecha real.
         window.marcarComoPagado = async (id, nombre) => {
-            if(confirm(`¿Confirmas liquidación total de ${nombre}?`)) {
-                const anterior = lastSnap?.docs.find(x => x.id === id)?.data() || {};
-                await updateDoc(doc(db, "prestamos", id), { finalizado: true });
-                await guardarAuditoria(id, nombre, 'Liquidación', estadoPrestamo(anterior), { ...estadoPrestamo(anterior), finalizado: true });
-            }
-        };
-
-        // Aumentos de capital: registra importe, fecha y saldo anterior/nuevo en auditoría.
-        window.formAumentarCapital = (id, nombre, capitalActual, tasa) => {
-            document.getElementById('modalTitle').innerText = 'Aumentar capital';
+            const actual = lastSnap?.docs.find(x => x.id === id)?.data() || {};
+            if (actual.finalizado === true) return alert('Este préstamo ya está liquidado.');
+            document.getElementById('modalTitle').innerText = 'Liquidación manual';
             document.getElementById('modalUser').innerText = nombre;
             document.getElementById('modalBody').innerHTML = `
                 <div class="space-y-4">
-                    <p class="text-sm text-slate-300">Capital actual: <strong class="text-white">${formatoDinero(capitalActual)}</strong></p>
-                    <label class="block text-xs font-bold text-slate-300 uppercase">Cantidad que se agrega</label>
-                    <input type="number" min="0.01" step="0.01" id="montoAumento" class="w-full p-4 rounded-xl text-xl font-bold" placeholder="0.00">
-                    <label class="block text-xs font-bold text-slate-300 uppercase">Fecha del aumento</label>
-                    <input type="date" id="fechaAumento" value="${fechaHoyLocalISO()}" class="w-full p-3 rounded-xl">
-                    <label class="block text-xs font-bold text-slate-300 uppercase">Comentario (opcional)</label>
-                    <textarea id="notaAumento" rows="3" class="w-full p-3 rounded-xl" placeholder="Motivo o detalle del aumento..."></textarea>
-                    <p class="text-xs text-slate-400">El nuevo capital y la mensualidad se actualizarán desde el mes indicado por la fecha.</p>
+                    <p class="text-xs text-slate-400">Captura el total que recibiste realmente. No se calculará automáticamente.</p>
+                    <label class="block text-xs font-bold uppercase text-slate-300">Importe recibido para liquidar</label>
+                    <input type="number" min="0.01" step="0.01" id="importeLiquidacion" class="w-full p-4 text-xl font-bold" placeholder="0.00">
+                    <label class="block text-xs font-bold uppercase text-slate-300">Fecha de liquidación</label>
+                    <input type="date" id="fechaLiquidacionReal" value="${fechaHoyLocalISO()}" class="w-full p-3">
+                    <label class="block text-xs font-bold uppercase text-slate-300">Desglose u observaciones (opcional)</label>
+                    <textarea id="notaLiquidacion" rows="3" class="w-full p-3" placeholder="Ej. $10,000 de capital y $800 de rédito"></textarea>
+                    <p class="text-[11px] text-amber-300">Al confirmar, el préstamo quedará finalizado. El importe y la fecha permanecerán en su historial.</p>
                 </div>`;
             document.getElementById('btnGuardar').onclick = async () => {
-                const aumento = Number(document.getElementById('montoAumento').value);
-                const fecha = document.getElementById('fechaAumento').value;
-                const nota = document.getElementById('notaAumento').value.trim();
-                if (!Number.isFinite(aumento) || aumento <= 0 || !fecha) return alert('Captura una cantidad y fecha válidas.');
-                const actual = lastSnap?.docs.find(x => x.id === id)?.data() || {};
-                const capitalAnterior = Number(actual.capital ?? capitalActual);
-                const capitalNuevo = capitalAnterior + aumento;
-                const reditoAnterior = Number(actual.redito || (capitalAnterior * tasa / 100));
-                const reditoNuevo = capitalNuevo * (Number(actual.tasa ?? tasa) / 100);
-                const mesEfectivo = mesEfectivoPorFecha(fecha, actual.fechaInicio || fecha, actual.fechaPrimerPago || '');
-                const historialMensualidades = actualizarTramosMensualidad(actual, mesEfectivo, reditoNuevo, reditoAnterior);
-                await updateDoc(doc(db, 'prestamos', id), {
-                    capital: capitalNuevo, redito: reditoNuevo, historialMensualidades
+                const importe = Number(document.getElementById('importeLiquidacion').value);
+                const fecha = document.getElementById('fechaLiquidacionReal').value;
+                const nota = document.getElementById('notaLiquidacion').value.trim();
+                if (!Number.isFinite(importe) || importe <= 0 || !fecha) return alert('Captura un importe y una fecha de liquidación válidos.');
+                if (!confirm(`¿Registrar ${formatoDinero(importe)} como liquidación de ${nombre} con fecha ${fFecha(fecha)}?`)) return;
+                const ref = doc(db, 'prestamos', id);
+                await addDoc(collection(db, 'prestamos', id, 'historial_reditos'), {
+                    tipoMovimiento: 'liquidacion', monto: importe, valorContable: importe,
+                    nota: `LIQUIDACIÓN TOTAL${nota ? ' · ' + nota : ''}`,
+                    fecha, fechaLiquidacion: fecha, timestamp: new Date()
                 });
-                await guardarAuditoria(id, nombre, 'Aumento de capital', {
-                    capital: capitalAnterior, redito: reditoAnterior
-                }, {
-                    capital: capitalNuevo, redito: reditoNuevo, importe: aumento, fecha
-                }, (nota ? nota + ' · ' : '') + `Aumento de ${formatoDinero(aumento)}; nuevo capital ${formatoDinero(capitalNuevo)}. Nueva mensualidad efectiva desde ${mesEfectivo}.`);
+                await updateDoc(ref, { finalizado: true, fechaLiquidacionReal: fecha, importeLiquidacion: importe });
+                await guardarAuditoria(id, nombre, 'Liquidación', estadoPrestamo(actual),
+                    { ...estadoPrestamo(actual), finalizado: true, importeLiquidacion: importe, fechaLiquidacionReal: fecha },
+                    `Liquidación manual registrada por ${formatoDinero(importe)} el ${fecha}.${nota ? ' ' + nota : ''}`);
+                historialCache.delete(id);
                 cerrarModal();
             };
             document.getElementById('btnGuardar').style.display = 'block';
             document.getElementById('mainModal').classList.add('flex');
         };
 
-        // Comentarios independientes del historial de pagos; se pueden agregar, editar y borrar.
-        window.verComentarios = async (id, nombre) => {
-            document.getElementById('modalTitle').innerText = 'Comentarios y notas';
-            document.getElementById('modalUser').innerText = nombre;
-            document.getElementById('modalBody').innerHTML = '<p class="text-slate-400 text-sm">Cargando comentarios...</p>';
-            document.getElementById('btnGuardar').style.display = 'none';
-            document.getElementById('mainModal').classList.add('flex');
+        // Historial y comentarios visibles en la pantalla principal del préstamo.
+        // Los comentarios se agregan aquí y solo se modifican al pulsar Editar y Guardar.
+        window.cargarResumenPrestamo = async (id, elemento) => {
+            const destino = elemento.querySelector('[data-resumen-prestamo]');
+            if (!destino) return;
+            destino.innerHTML = '<p class="text-xs text-slate-400">Cargando historial y comentarios...</p>';
+            const escapar = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
             try {
-                const ref = collection(db, 'prestamos', id, 'comentarios');
-                const snap = await getDocs(query(ref, orderBy('timestamp', 'desc')));
-                let html = `<div class="mb-4 space-y-2">
-                    <label class="block text-xs font-bold uppercase text-slate-300">Agregar comentario en cualquier momento</label>
-                    <textarea id="nuevoComentario" rows="3" class="w-full p-3 rounded-xl" placeholder="Escribe una nota o comentario..."></textarea>
-                    <button onclick="agregarComentario('${id}', '${String(nombre).replace(/'/g, "\\\\'")}')" class="px-4 py-2 rounded-lg bg-violet-700 text-white text-xs font-bold">Guardar comentario</button>
-                </div><div class="border-t border-slate-700 pt-4">`;
-                if (snap.empty) html += '<p class="text-sm text-slate-400">Todavía no hay comentarios.</p>';
-                snap.forEach(d => {
-                    const c = d.data();
-                    const safe = String(c.texto || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-                    const fecha = c.timestamp?.toDate ? c.timestamp.toDate().toLocaleString('es-MX') : '';
-                    html += `<div class="p-3 mb-2 rounded-xl bg-slate-900 border border-slate-700">
-                        <p class="text-xs text-slate-400 mb-2">${fecha}</p>
-                        <p class="text-sm text-slate-100 whitespace-pre-wrap">${safe}</p>
-                        <div class="flex gap-3 mt-3">
-                            <button onclick="editarComentario('${id}','${d.id}','${String(nombre).replace(/'/g, "\\\\'")}')" class="text-blue-300 text-xs font-bold uppercase">Editar</button>
-                            <button onclick="borrarComentario('${id}','${d.id}','${String(nombre).replace(/'/g, "\\\\'")}')" class="text-red-300 text-xs font-bold uppercase">Borrar</button>
-                        </div>
-                    </div>`;
-                });
-                html += '</div>';
-                document.getElementById('modalBody').innerHTML = html;
-            } catch (e) {
-                console.error(e);
-                document.getElementById('modalBody').innerHTML = '<p class="text-red-300 text-sm">No se pudieron cargar los comentarios.</p>';
+                const [movs, notas] = await Promise.all([
+                    getDocs(query(collection(db, 'prestamos', id, 'historial_reditos'), orderBy('timestamp', 'desc'))),
+                    getDocs(query(collection(db, 'prestamos', id, 'comentarios'), orderBy('timestamp', 'desc')))
+                ]);
+                let sumaPagos = 0;
+                movs.forEach(d => { sumaPagos += Number(d.data().monto || 0); });
+                let html = '<div class="grid grid-cols-1 md:grid-cols-2 gap-3"><section><p class="text-[10px] font-black uppercase text-teal-300 mb-2">Historial de pagos y movimientos</p>';
+                html += `<div class="p-3 mb-2 rounded-lg bg-teal-950/40 border border-teal-800 flex justify-between items-center"><span class="text-[10px] font-black uppercase text-slate-300">Suma de lo pagado</span><strong class="text-teal-300">${formatoDinero(sumaPagos)}</strong></div>`;
+                if (movs.empty) html += '<p class="text-xs text-slate-500">Sin movimientos registrados.</p>';
+                movs.forEach(d => { const m=d.data(); html += `<div class="border-b border-slate-800 py-2"><p class="text-[10px] text-slate-500">${escapar(fFecha(m.fecha))}</p><p class="text-xs text-slate-200">${escapar(m.nota || m.tipoMovimiento || 'Pago')}</p><p class="text-xs font-bold text-teal-300">${formatoDinero(m.monto || 0)}</p></div>`; });
+                html += '</section><section><p class="text-[10px] font-black uppercase text-violet-300 mb-2">Comentarios</p>';
+                html += `<div class="mb-3"><textarea id="comentarioNuevo_${id}" rows="2" class="w-full p-2 text-xs" placeholder="Escribe un comentario..."></textarea><button type="button" onclick="guardarComentarioPrincipal('${id}')" class="mt-2 px-3 py-2 rounded-lg bg-violet-700 text-white text-[10px] font-bold uppercase">Agregar comentario</button></div>`;
+                if (notas.empty) html += '<p class="text-xs text-slate-500">Sin comentarios registrados.</p>';
+                notas.forEach(d => { const c=d.data(); const f=c.timestamp?.toDate ? c.timestamp.toDate().toLocaleString('es-MX') : ''; const texto=escapar(c.texto || ''); html += `<div class="border border-slate-800 rounded-lg p-2 mb-2"><p class="text-[10px] text-slate-500 mb-1">${escapar(f)}</p><textarea id="comentarioEdit_${d.id}" rows="2" disabled class="w-full p-2 text-xs opacity-80">${texto}</textarea><div class="flex gap-2 mt-2"><button type="button" id="editarComentarioBtn_${d.id}" onclick="habilitarEdicionComentario('${d.id}')" class="text-blue-300 text-[10px] font-bold uppercase">Editar</button><button type="button" id="guardarComentarioBtn_${d.id}" onclick="guardarEdicionComentario('${id}','${d.id}')" class="hidden text-teal-300 text-[10px] font-bold uppercase">Guardar</button></div></div>`; });
+                html += '</section></div>';
+                destino.innerHTML = html;
+            } catch (error) {
+                console.error('Error al cargar resumen:', error);
+                destino.innerHTML = '<p class="text-xs text-red-300">No se pudo cargar la información. Intenta cerrar y volver a abrir esta sección.</p>';
             }
         };
-        window.agregarComentario = async (id, nombre) => {
-            const texto = document.getElementById('nuevoComentario')?.value.trim();
+
+        window.guardarComentarioPrincipal = async (id, nombre) => {
+            const campo = document.getElementById(`comentarioNuevo_${id}`);
+            const texto = campo?.value.trim();
             if (!texto) return alert('Escribe un comentario antes de guardar.');
             await addDoc(collection(db, 'prestamos', id, 'comentarios'), { texto, timestamp: new Date(), creado: new Date().toISOString() });
-            await guardarAuditoria(id, nombre, 'Comentario agregado', {}, {}, texto);
-            await verComentarios(id, nombre);
+            await guardarAuditoria(id, nombre || 'Préstamo', 'Comentario agregado', {}, {}, texto);
+            const details = campo.closest('details');
+            if (details) await cargarResumenPrestamo(id, details);
         };
-        window.editarComentario = async (id, comentarioId, nombre) => {
-            const ref = doc(db, 'prestamos', id, 'comentarios', comentarioId);
-            const snap = await getDocs(collection(db, 'prestamos', id, 'comentarios'));
-            const encontrado = snap.docs.find(x => x.id === comentarioId);
-            if (!encontrado) return alert('No se encontró el comentario.');
-            const nuevo = prompt('Modifica el comentario:', encontrado.data().texto || '');
-            if (nuevo === null) return;
-            if (!nuevo.trim()) return alert('El comentario no puede quedar vacío.');
-            await updateDoc(ref, { texto: nuevo.trim(), editado: new Date(), timestamp: new Date() });
-            await guardarAuditoria(id, nombre, 'Comentario editado', {}, {}, nuevo.trim());
-            await verComentarios(id, nombre);
+        window.habilitarEdicionComentario = (comentarioId) => {
+            const campo = document.getElementById(`comentarioEdit_${comentarioId}`);
+            const guardar = document.getElementById(`guardarComentarioBtn_${comentarioId}`);
+            const editar = document.getElementById(`editarComentarioBtn_${comentarioId}`);
+            if (campo) { campo.disabled = false; campo.focus(); }
+            guardar?.classList.remove('hidden');
+            editar?.classList.add('hidden');
         };
-        window.borrarComentario = async (id, comentarioId, nombre) => {
-            if (!confirm('¿Borrar este comentario?')) return;
-            await deleteDoc(doc(db, 'prestamos', id, 'comentarios', comentarioId));
-            await guardarAuditoria(id, nombre, 'Comentario eliminado', {}, {}, 'Se eliminó un comentario.');
-            await verComentarios(id, nombre);
+        window.guardarEdicionComentario = async (id, comentarioId) => {
+            const campo = document.getElementById(`comentarioEdit_${comentarioId}`);
+            const texto = campo?.value.trim();
+            if (!texto) return alert('El comentario no puede quedar vacío.');
+            await updateDoc(doc(db, 'prestamos', id, 'comentarios', comentarioId), { texto, editado: new Date(), timestamp: new Date() });
+            const nombre = lastSnap?.docs.find(x => x.id === id)?.data()?.nombre || 'Préstamo';
+            await guardarAuditoria(id, nombre, 'Comentario editado', {}, {}, texto);
+            const details = campo.closest('details');
+            if (details) await cargarResumenPrestamo(id, details);
         };
 
         window.formAbonoCapital = (id, nombre, capitalActual, fechaInicio, tasa, ajusteActual) => {
@@ -873,88 +861,78 @@
             document.getElementById('mainModal').classList.add('flex');
         };
 
+        // Un solo formulario para corregir datos, cambiar tasa o aumentar/reducir capital.
         window.formEditGral = (id, nombre, capital, fechaIni, fechaVen, tasa, ajusteActual) => {
-            document.getElementById('modalTitle').innerText = "Editar Préstamo";
+            const datoActual = lastSnap?.docs.find(x => x.id === id)?.data() || {};
+            const mesBase = claveMes(datoActual.fechaPrimerPago || fechaIni || fechaHoyLocalISO());
+            const mensualidadActual = Number(datoActual.redito ?? (Number(capital) * Number(tasa) / 100));
+            document.getElementById('modalTitle').innerText = 'Ajustar préstamo';
             document.getElementById('modalUser').innerText = nombre;
             document.getElementById('modalBody').innerHTML = `
-                <div class="space-y-4">
-                    <label class="block text-[10px] font-black text-slate-400 uppercase">Nombre del deudor</label>
-                    <input type="text" id="editNombre" value="${String(nombre).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" class="w-full p-3 rounded-xl" required>
-                    <label class="block text-[10px] font-black text-slate-400 uppercase">Monto Capital</label>
-                    <input type="number" id="editCap" value="${capital}" class="w-full p-4 rounded-xl bg-gray-950 text-teal-400 font-bold text-xl" placeholder="Capital">
-                    <label class="block text-[10px] font-black text-slate-400 uppercase">Fecha de Inicio original</label>
-                    <input type="date" id="editFechaIni" value="${fechaIni}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
-                    <label class="block text-[10px] font-black text-slate-400 uppercase">Primer pago / día mensual de rédito</label>
-                    <input type="date" id="editFechaVen" value="${fechaVen || ''}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
-                    <label class="block text-[10px] font-black text-amber-400 uppercase mt-3">Fecha acordada para liquidar todo</label>
-                    <input type="date" id="editFechaLiquidacion" value="${(lastSnap?.docs.find(x => x.id === id)?.data()?.fechaLiquidacion) || ''}" class="w-full p-4 rounded-xl bg-gray-950 text-white">
-                    <div class="border-t border-slate-700 pt-4 mt-4">
-                        <p class="text-xs font-bold text-amber-400 mb-2">Cambio de mensualidad (opcional)</p>
-                        <p class="text-[11px] text-slate-400 mb-3">Úsalo únicamente cuando una mensualidad haya cambiado. No modifica los meses anteriores de otros préstamos.</p>
-                        <label class="block text-[10px] font-black text-slate-400 uppercase">Mensualidad anterior</label>
-                        <input type="number" id="mensualidadAnterior" placeholder="Ej. 3200" class="w-full p-3 rounded-xl">
-                        <label class="block text-[10px] font-black text-slate-400 uppercase mt-3">Aplicar nueva mensualidad desde</label>
-                        <input type="month" id="mesCambioMensualidad" value="2026-11" class="w-full p-3 rounded-xl">
-                        <p class="text-[10px] text-slate-500 mt-2">Nueva mensualidad calculada con el capital y porcentaje actuales: ${formatoDinero(Number(capital) * (Number(tasa) / 100))}</p>
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-400">Corrige una captura o registra un aumento/reducción. Indica desde qué mes debe aplicarse la nueva mensualidad; los periodos anteriores se conservan.</p>
+                    <label class="block text-[10px] font-black uppercase text-slate-400">Nombre del deudor</label>
+                    <input type="text" id="editNombre" value="${String(nombre).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" class="w-full p-3">
+                    <label class="block text-[10px] font-black uppercase text-slate-400">Capital correcto / nuevo capital total</label>
+                    <input type="number" min="0.01" step="0.01" id="editCap" value="${Number(capital)}" class="w-full p-3 text-lg font-bold">
+                    <label class="block text-[10px] font-black uppercase text-slate-400">Tasa de rédito (%)</label>
+                    <input type="number" min="0" step="0.01" id="editTasa" value="${Number(tasa)}" class="w-full p-3">
+                    <div class="rounded-xl bg-slate-950/60 border border-slate-700 p-3">
+                        <p class="text-xs text-slate-300">Mensualidad actual: <strong>${formatoDinero(mensualidadActual)}</strong></p>
+                        <p class="text-xs text-teal-300 mt-1" id="previewNuevoRedito">Nueva mensualidad estimada: ${formatoDinero(Number(capital) * Number(tasa) / 100)}</p>
+                    </div>
+                    <label class="block text-[10px] font-black uppercase text-slate-400">Fecha de inicio</label>
+                    <input type="date" id="editFechaIni" value="${fechaIni || ''}" class="w-full p-3">
+                    <label class="block text-[10px] font-black uppercase text-slate-400">Primer pago / día mensual de rédito</label>
+                    <input type="date" id="editFechaVen" value="${fechaVen || ''}" class="w-full p-3">
+                    <label class="block text-[10px] font-black uppercase text-amber-300">Fecha acordada de liquidación</label>
+                    <input type="date" id="editFechaLiquidacion" value="${datoActual.fechaLiquidacion || ''}" class="w-full p-3">
+                    <div class="border-t border-slate-700 pt-3">
+                        <p class="text-xs font-bold text-amber-300 mb-2">Aplicación del nuevo rédito</p>
+                        <label class="block text-[10px] font-black uppercase text-slate-400">Mensualidad anterior (si no existe historial)</label>
+                        <input type="number" min="0" step="0.01" id="mensualidadAnterior" placeholder="${mensualidadActual}" class="w-full p-3">
+                        <label class="block text-[10px] font-black uppercase text-slate-400 mt-3">Aplicar nueva mensualidad desde el mes</label>
+                        <input type="month" id="mesCambioMensualidad" value="${mesBase}" class="w-full p-3">
+                        <p class="text-[10px] text-slate-500 mt-2">Para un aumento, captura el capital total resultante. Para corregir un error, captura el valor correcto y el mes desde el que debe corregirse.</p>
                     </div>
                 </div>`;
-
+            const actualizarPreview = () => {
+                const c = Number(document.getElementById('editCap').value || 0);
+                const t = Number(document.getElementById('editTasa').value || 0);
+                document.getElementById('previewNuevoRedito').innerText = `Nueva mensualidad estimada: ${formatoDinero(c * t / 100)}`;
+            };
+            document.getElementById('editCap').addEventListener('input', actualizarPreview);
+            document.getElementById('editTasa').addEventListener('input', actualizarPreview);
             document.getElementById('btnGuardar').onclick = async () => {
                 const nuevoNombre = document.getElementById('editNombre').value.trim();
                 const nCap = Number(document.getElementById('editCap').value);
+                const nTasa = Number(document.getElementById('editTasa').value);
                 const fechaInicioForm = document.getElementById('editFechaIni').value;
                 const fechaVenForm = document.getElementById('editFechaVen').value;
                 const fechaLiquidacionForm = document.getElementById('editFechaLiquidacion').value;
-                const mensualidadAnterior = Number(document.getElementById('mensualidadAnterior').value);
+                const mensualidadAnteriorInput = document.getElementById('mensualidadAnterior').value.trim();
+                const mensualidadAnterior = mensualidadAnteriorInput === '' ? mensualidadActual : Number(mensualidadAnteriorInput);
                 const mesCambio = document.getElementById('mesCambioMensualidad').value;
-                if (!nuevoNombre) return alert('El nombre del deudor no puede quedar vacío.');
-                if (!Number.isFinite(nCap) || nCap <= 0 || !fechaInicioForm) return alert("Verifica el capital y la fecha de inicio.");
-                if (!fechaLiquidacionForm || fechaLiquidacionForm < fechaInicioForm) return alert('La fecha acordada de liquidación debe ser igual o posterior a la fecha de inicio.');
-
-                const reditoNuevo = nCap * (tasa / 100);
-                const cambios = {
-                    nombre: nuevoNombre,
-                    capital: nCap,
-                    fechaInicio: fechaInicioForm,
-                    vencimiento: fechaVenForm,
-                    fechaLiquidacion: fechaLiquidacionForm,
-                    redito: reditoNuevo
-                };
-                const datoActual = lastSnap?.docs.find(x => x.id === id)?.data() || {};
-                if (datoActual.fechaPrimerPago) {
-                    if (!fechaVenForm || fechaVenForm <= fechaInicioForm) return alert('El primer pago debe ser posterior a la fecha de inicio.');
-                    cambios.fechaPrimerPago = fechaVenForm;
-                }
-                const capitalCambio = Number(nCap) !== Number(capital);
-                const capturaMensualidadAnterior = document.getElementById('mensualidadAnterior').value.trim() !== '';
-
-                // Si cambia el capital, exige indicar el importe anterior y el periodo
-                // de entrada en vigor para no recalcular meses previos silenciosamente.
-                if (capitalCambio && !capturaMensualidadAnterior && !Array.isArray(datoActual.historialMensualidades)) {
-                    return alert('Para cambiar el capital sin alterar meses anteriores, captura la mensualidad anterior y el mes desde el que aplica la nueva mensualidad.');
-                }
-                if (capturaMensualidadAnterior) {
-                    if (mensualidadAnterior <= 0 || !/^\d{4}-\d{2}$/.test(mesCambio)) {
-                        return alert('Captura una mensualidad anterior válida y el mes desde el que cambia.');
-                    }
-                    const mesInicio = claveMes(datoActual.fechaPrimerPago || fechaInicioForm);
-                    if (mesCambio < mesInicio) return alert('El mes del cambio no puede ser anterior al inicio del préstamo.');
-                    const base = Array.isArray(datoActual.historialMensualidades) && datoActual.historialMensualidades.length
-                        ? datoActual.historialMensualidades
-                        : [{ desde: mesInicio, monto: mensualidadAnterior }];
-                    cambios.historialMensualidades = actualizarTramosMensualidad({ ...datoActual, fechaInicio: fechaInicioForm, historialMensualidades: base }, mesCambio, reditoNuevo, mensualidadAnterior);
-                } else if (Array.isArray(datoActual.historialMensualidades)) {
-                    // Mantiene intacto el historial de periodos existente.
-                    cambios.historialMensualidades = datoActual.historialMensualidades;
-                }
-                // ajusteAtraso queda intacto en ediciones normales: no se hacen ajustes retroactivos.
-
-                const datoAnterior = lastSnap?.docs.find(x => x.id === id)?.data() || {};
-                const antesAuditoria = estadoPrestamo(datoAnterior);
-                await updateDoc(doc(db, "prestamos", id), cambios);
-                const despuesAuditoria = estadoPrestamo({ ...datoAnterior, ...cambios });
-                await guardarAuditoria(id, nuevoNombre, 'Edición del préstamo', antesAuditoria, despuesAuditoria,
-                    `Nombre: ${nombre} → ${nuevoNombre}. ` + (cambios.historialMensualidades ? `Cambio de mensualidad desde ${mesCambio}; mensualidad anterior capturada: ${formatoDinero(mensualidadAnterior)}.` : 'Edición general del préstamo.'));
+                if (!nuevoNombre || !Number.isFinite(nCap) || nCap <= 0 || !Number.isFinite(nTasa) || nTasa < 0) return alert('Verifica nombre, capital y tasa.');
+                if (!fechaInicioForm || !fechaVenForm || fechaVenForm <= fechaInicioForm) return alert('El primer pago debe ser posterior a la fecha de inicio.');
+                if (!fechaLiquidacionForm || fechaLiquidacionForm < fechaInicioForm) return alert('La fecha acordada de liquidación debe ser igual o posterior al inicio.');
+                if (!/^\d{4}-\d{2}$/.test(mesCambio) || mensualidadAnterior < 0) return alert('Verifica la mensualidad anterior y el mes de aplicación.');
+                const reditoNuevo = nCap * (nTasa / 100);
+                const cambios = { nombre: nuevoNombre, capital: nCap, tasa: nTasa, redito: reditoNuevo,
+                    fechaInicio: fechaInicioForm, vencimiento: fechaVenForm, fechaPrimerPago: fechaVenForm,
+                    fechaLiquidacion: fechaLiquidacionForm };
+                const mesInicio = claveMes(datoActual.fechaPrimerPago || fechaInicioForm);
+                if (mesCambio < mesInicio) return alert('El mes de aplicación no puede ser anterior al primer periodo del préstamo.');
+                const base = Array.isArray(datoActual.historialMensualidades) && datoActual.historialMensualidades.length
+                    ? datoActual.historialMensualidades : [{ desde: mesInicio, monto: mensualidadAnterior }];
+                cambios.historialMensualidades = actualizarTramosMensualidad(
+                    { ...datoActual, fechaInicio: fechaInicioForm, historialMensualidades: base }, mesCambio, reditoNuevo, mensualidadAnterior);
+                const antes = estadoPrestamo(datoActual);
+                await updateDoc(doc(db, 'prestamos', id), cambios);
+                await guardarAuditoria(id, nuevoNombre, 'Ajuste de préstamo', antes,
+                    estadoPrestamo({ ...datoActual, ...cambios }),
+                    `Capital: ${formatoDinero(capital)} → ${formatoDinero(nCap)}; tasa: ${tasa}% → ${nTasa}%; nueva mensualidad efectiva desde ${mesCambio}.`);
+                historialCache.delete(id);
                 cerrarModal();
             };
             document.getElementById('btnGuardar').style.display = 'block';
