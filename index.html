@@ -276,7 +276,7 @@
                 tasa: Number(d.tasa || 0),
                 redito: Number(d.redito || 0),
                 fechaInicio: d.fechaInicio || '',
-                vencimiento: d.vencimiento || '',
+                vencimiento: d.fechaLiquidacion || d.vencimiento || '',
                 fechaPrimerPago: d.fechaPrimerPago || '',
                 fechaLiquidacion: d.fechaLiquidacion || '',
                 ajusteAtraso: Number(d.ajusteAtraso || 0),
@@ -317,7 +317,7 @@
                             if (v1 !== v2) detalle += `<div class="flex justify-between gap-3 text-xs"><span class="text-slate-400">${k}</span><span class="text-right"><span class="text-red-300">${v1}</span> → <span class="text-teal-300">${v2}</span></span></div>`;
                         }
                     });
-                    if (a.tipo === 'Pago' || a.tipo === 'Abono a capital' || a.tipo === 'Condonación' || a.tipo === 'Aumento de capital') {
+                    if (a.tipo === 'Pago de rédito' || a.tipo === 'Pago' || a.tipo === 'Abono a capital' || a.tipo === 'Condonación' || a.tipo === 'Aumento de capital') {
                         detalle += `<div class="text-xs text-teal-300">Importe: ${formatoDinero(despues.importe || 0)}${despues.fecha ? ' · '+despues.fecha : ''}</div>`;
                     }
                     const fechaTxt = a.timestamp?.toDate ? a.timestamp.toDate().toLocaleString('es-MX') : (a.fecha || 'Fecha no disponible');
@@ -875,6 +875,8 @@
                     <input type="text" id="editNombre" value="${String(nombre).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" class="w-full p-3">
                     <label class="block text-[10px] font-black uppercase text-slate-400">Capital correcto / nuevo capital total</label>
                     <input type="number" min="0.01" step="0.01" id="editCap" value="${Number(capital)}" class="w-full p-3 text-lg font-bold">
+                    <label class="block text-[10px] font-black uppercase text-slate-400">Fecha de entrega adicional (si aumentas capital)</label>
+                    <input type="date" id="editFechaAumento" value="${fechaHoyLocalISO()}" class="w-full p-3">
                     <label class="block text-[10px] font-black uppercase text-slate-400">Tasa de rédito (%)</label>
                     <input type="number" min="0" step="0.01" id="editTasa" value="${Number(tasa)}" class="w-full p-3">
                     <div class="rounded-xl bg-slate-950/60 border border-slate-700 p-3">
@@ -910,6 +912,8 @@
                 const fechaInicioForm = document.getElementById('editFechaIni').value;
                 const fechaVenForm = document.getElementById('editFechaVen').value;
                 const fechaLiquidacionForm = document.getElementById('editFechaLiquidacion').value;
+                const fechaAumentoForm = document.getElementById('editFechaAumento').value;
+                const aumentoCapital = nCap - Number(capital);
                 const mensualidadAnteriorInput = document.getElementById('mensualidadAnterior').value.trim();
                 const mensualidadAnterior = mensualidadAnteriorInput === '' ? mensualidadActual : Number(mensualidadAnteriorInput);
                 const mesCambio = document.getElementById('mesCambioMensualidad').value;
@@ -918,8 +922,9 @@
                 if (!fechaLiquidacionForm || fechaLiquidacionForm < fechaInicioForm) return alert('La fecha acordada de liquidación debe ser igual o posterior al inicio.');
                 if (!/^\d{4}-\d{2}$/.test(mesCambio) || mensualidadAnterior < 0) return alert('Verifica la mensualidad anterior y el mes de aplicación.');
                 const reditoNuevo = nCap * (nTasa / 100);
+                const fechaPrimerPagoForm = document.getElementById('editFechaVen').value;
                 const cambios = { nombre: nuevoNombre, capital: nCap, tasa: nTasa, redito: reditoNuevo,
-                    fechaInicio: fechaInicioForm, vencimiento: fechaVenForm, fechaPrimerPago: fechaVenForm,
+                    fechaInicio: fechaInicioForm, vencimiento: fechaLiquidacionForm, fechaPrimerPago: fechaPrimerPagoForm,
                     fechaLiquidacion: fechaLiquidacionForm };
                 const mesInicio = claveMes(datoActual.fechaPrimerPago || fechaInicioForm);
                 if (mesCambio < mesInicio) return alert('El mes de aplicación no puede ser anterior al primer periodo del préstamo.');
@@ -927,11 +932,20 @@
                     ? datoActual.historialMensualidades : [{ desde: mesInicio, monto: mensualidadAnterior }];
                 cambios.historialMensualidades = actualizarTramosMensualidad(
                     { ...datoActual, fechaInicio: fechaInicioForm, historialMensualidades: base }, mesCambio, reditoNuevo, mensualidadAnterior);
+                if (aumentoCapital > 0 && !fechaAumentoForm) return alert('Indica la fecha en que entregaste el capital adicional.');
+                if (aumentoCapital > 0 && datoActual.fechaInicio && fechaAumentoForm < datoActual.fechaInicio) return alert('La fecha del aumento no puede ser anterior al préstamo.');
                 const antes = estadoPrestamo(datoActual);
                 await updateDoc(doc(db, 'prestamos', id), cambios);
-                await guardarAuditoria(id, nuevoNombre, 'Ajuste de préstamo', antes,
+                if (aumentoCapital > 0) {
+                    await addDoc(collection(db, 'prestamos', id, 'historial_reditos'), {
+                        tipoMovimiento: 'aumento_capital', monto: aumentoCapital, valorContable: 0,
+                        nota: `Aumento de capital: ${formatoDinero(aumentoCapital)}. Capital total: ${formatoDinero(nCap)}.`,
+                        fecha: fechaAumentoForm, timestamp: new Date()
+                    });
+                }
+                await guardarAuditoria(id, nuevoNombre, aumentoCapital > 0 ? 'Aumento de capital' : 'Ajuste de préstamo', antes,
                     estadoPrestamo({ ...datoActual, ...cambios }),
-                    `Capital: ${formatoDinero(capital)} → ${formatoDinero(nCap)}; tasa: ${tasa}% → ${nTasa}%; nueva mensualidad efectiva desde ${mesCambio}.`);
+                    `Capital: ${formatoDinero(capital)} → ${formatoDinero(nCap)}${aumentoCapital > 0 ? `; aumento entregado el ${fechaAumentoForm}` : ''}; tasa: ${tasa}% → ${nTasa}%; nueva mensualidad efectiva desde ${mesCambio}.`);
                 historialCache.delete(id);
                 cerrarModal();
             };
@@ -953,7 +967,7 @@
                 await addDoc(collection(db, "prestamos", id, "historial_reditos"), { 
                     monto: importePago, valorContable: importePago, fecha: fechaPago, timestamp: new Date() 
                 });
-                await guardarAuditoria(id, nombre, 'Pago', {}, { importe: importePago, fecha: fechaPago }, 'Pago registrado en el historial financiero.');
+                await guardarAuditoria(id, nombre, 'Pago de rédito', {}, { importe: importePago, fecha: fechaPago }, 'Pago de rédito registrado. No es una liquidación del préstamo.');
                 historialCache.delete(id);
                 cerrarModal();
             };
